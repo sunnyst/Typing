@@ -31,7 +31,7 @@ export function ParagraphPicker({ current, onSelect, completed }: ParagraphPicke
                 const active = idx === current;
                 const paragraphText = allParagraphs[idx]?.text ?? "";
                 const isSubheading =
-                  /^(The (?:First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth|Eleventh|Twelfth|Thirteenth|Fourteenth) Tuesday\\b|The Audiovisual\\b|Graduation$|Conclusion$)/.test(paragraphText);
+                  /^(The (?:First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth|Eleventh|Twelfth|Thirteenth|Fourteenth) Tuesday\b|The Audiovisual\b|Graduation$|Conclusion$)/.test(paragraphText);
                 return (
                   <div key={idx} className="contents">
                   {isSubheading && (
