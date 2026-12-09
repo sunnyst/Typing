@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Play, Pause } from "lucide-react";
 
-const AUDIO_URL = "https://esl-bits.eu/Novellas.for.ESL.Students/Tuesdays/02/z.mp3";
-
 function formatTime(s: number): string {
   if (!isFinite(s)) return "0:00";
   const m = Math.floor(s / 60);
@@ -10,7 +8,7 @@ function formatTime(s: number): string {
   return m + ":" + sec.toString().padStart(2, "0");
 }
 
-export function AudioPlayer() {
+interface AudioPlayerProps {\n  src: string;\n}\n\nexport function AudioPlayer({ src }: AudioPlayerProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
   const [current, setCurrent] = useState(0);
@@ -70,7 +68,7 @@ export function AudioPlayer() {
 
   return (
     <div className="flex items-center gap-3 border border-neutral-800 bg-black p-4 text-white">
-      <audio ref={audioRef} src={AUDIO_URL} preload="metadata" onError={() => setFailed(true)} />
+      <audio ref={audioRef} src={src} preload="metadata" onError={() => setFailed(true)} />
       <button
         onClick={toggle}
         disabled={failed}
