@@ -21,9 +21,11 @@ export default function App() {
   const session = useTypingSession(target);
   const { stats, finished, inputRef } = session;
   const section = passageSections[allParagraphs[paragraphIndex]?.section ?? 0];
-  const audioUrl = section?.title === "Page 6"
-    ? "https://esl-bits.eu/Novellas.for.ESL.Students/Tuesdays/06/z.mp3"
-    : section?.title === "Page 5"
+  const audioUrl = section?.title === "Page 7"
+    ? "https://esl-bits.eu/Novellas.for.ESL.Students/Tuesdays/07/z.mp3"
+    : section?.title === "Page 6"
+      ? "https://esl-bits.eu/Novellas.for.ESL.Students/Tuesdays/06/z.mp3"
+      : section?.title === "Page 5"
       ? "https://esl-bits.eu/Novellas.for.ESL.Students/Tuesdays/05/z.mp3"
       : section?.title === "Page 4"
         ? "https://esl-bits.eu/Novellas.for.ESL.Students/Tuesdays/04/z.mp3"
