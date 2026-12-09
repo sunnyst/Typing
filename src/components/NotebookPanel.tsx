@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Bookmark, Plus, Trash2, NotebookPen, Search, ArrowLeft, BookOpen } from "lucide-react";
+import { syncEntryToNotion } from "@/lib/notionSync";
+import { NotionSyncSettings } from "@/components/NotionSyncSettings";
 
 export type NotebookKind = "word" | "phrase" | "sentence";
 
@@ -44,6 +46,7 @@ export function saveNotebookEntry(input: {
         return false;
       }
     }
+    void syncEntryToNotion(existing);
     return true;
   }
   const entry: NotebookEntry = {
@@ -56,6 +59,7 @@ export function saveNotebookEntry(input: {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify([entry, ...entries]));
     window.dispatchEvent(new Event(NOTEBOOK_EVENT));
+    void syncEntryToNotion(entry);
     return true;
   } catch {
     return false;
@@ -225,6 +229,8 @@ export function NotebookPage({ onBack }: { onBack: () => void }) {
             <div className="mt-1 text-2xl font-bold text-slate-900">{entries.length}</div>
           </div>
         </div>
+
+        <NotionSyncSettings />
 
         <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
           <section className="h-fit rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
