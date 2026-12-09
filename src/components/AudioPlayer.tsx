@@ -96,7 +96,6 @@ export function AudioPlayer() {
                 appearance: "none",
                 borderRadius: 0,
                 background: "linear-gradient(to right, #000000 " + progress + "%, #d4d4d4 " + progress + "%)",
-                outline: "1px solid #737373",
               }}
             />
           </div>
@@ -127,7 +126,6 @@ export function AudioPlayer() {
               appearance: "none",
               borderRadius: 0,
               background: "linear-gradient(to right, #000000 " + volume * 100 + "%, #d4d4d4 " + volume * 100 + "%)",
-              outline: "1px solid #737373",
             }}
           />
         </>
