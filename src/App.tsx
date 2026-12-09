@@ -118,8 +118,15 @@ export default function App() {
                   })}
                 </nav>
                 <div className="editorial-section-label"><span>01 / TRANSCRIBE</span><span>CLICK A WORD FOR ITS DEFINITION</span></div>
-                <TypingDisplay ref={session.inputRef} chars={session.chars} charStates={session.charStates} input={session.input} onChange={session.handleChange} />
-                {!finished && !session.isError && session.input.length === 0 && <p className="editorial-hint">Begin typing to start the clock. Take your time; accuracy comes first.</p>}
+                <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_300px]">
+                  <div className="min-w-0">
+                    <TypingDisplay ref={session.inputRef} chars={session.chars} charStates={session.charStates} input={session.input} onChange={session.handleChange} />
+                    {!finished && !session.isError && session.input.length === 0 && <p className="editorial-hint">Begin typing to start the clock. Take your time; accuracy comes first.</p>}
+                  </div>
+                  <aside className="min-w-0 pt-5 xl:pt-0" aria-label="Saved English expressions">
+                    <NotebookPanel />
+                  </aside>
+                </div>
                 {finished && stats && <ResultPanel stats={stats} onRetry={retry} onNext={() => goTo(paragraphIndex + 1)} isLast={paragraphIndex === allParagraphs.length - 1} />}
                 {saveError && <p className="mt-3 text-xs text-[#8c5148]">Your result could not be saved right now, but you can keep practicing.</p>}
               </section>
@@ -139,7 +146,6 @@ export default function App() {
             <aside className="editorial-sidebar">
               <ParagraphPicker current={paragraphIndex} onSelect={goTo} completed={completed} />
               <RecordsPanel />
-              <NotebookPanel />
             </aside>
           </div>
           <div className="editorial-bottom-note"><span>READ CLOSELY. TYPE MINDFULLY.</span><span>BUILT FOR DAILY PRACTICE</span></div>
