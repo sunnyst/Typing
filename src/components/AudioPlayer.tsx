@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Play, Pause } from "lucide-react";
 
-const AUDIO_URL = "https://esl-bits.eu/Novellas.for.ESL.Students/Tuesdays/01/z.mp3";
+const AUDIO_URL = "https://esl-bits.eu/Novellas.for.ESL.Students/Tuesdays/02/z.mp3";
 
 function formatTime(s: number): string {
   if (!isFinite(s)) return "0:00";
