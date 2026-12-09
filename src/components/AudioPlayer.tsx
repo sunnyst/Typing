@@ -8,7 +8,11 @@ function formatTime(s: number): string {
   return m + ":" + sec.toString().padStart(2, "0");
 }
 
-interface AudioPlayerProps {\n  src: string;\n}\n\nexport function AudioPlayer({ src }: AudioPlayerProps) {
+interface AudioPlayerProps {
+  src: string;
+}
+
+export function AudioPlayer({ src }: AudioPlayerProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
   const [current, setCurrent] = useState(0);
