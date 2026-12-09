@@ -62,3 +62,16 @@ button { -webkit-tap-highlight-color: transparent; }
   .editorial-section-label span:last-child { max-width: 125px; text-align: right; line-height: 1.5; }
   .editorial-footer-title { font-size: 11px; }
 }
+
+/* Keep embedded controls inside the same restrained print palette. */
+.editorial-card .rounded-2xl.border { border-color: #d5d1c8 !important; background: rgba(255,255,255,.2) !important; box-shadow: none !important; }
+.editorial-card .bg-slate-50 { background-color: rgba(255,255,255,.18) !important; }
+.editorial-card .bg-amber-500, .editorial-audio button.bg-amber-500 { background-color: #111111 !important; }
+.editorial-card .text-amber-600, .editorial-card .text-amber-700 { color: #55534e !important; }
+.editorial-sidebar [class*="bg-amber-"], .editorial-sidebar [class*="bg-emerald-"] { border-color: #d5d1c8; }
+.editorial-sidebar button[class*="bg-amber-500"] { background-color: #111111 !important; color: #F3F1EC !important; }
+.editorial-sidebar button[class*="text-amber-"] { color: #55534e !important; }
+.editorial-sidebar h2 { color: #77736b !important; }
+.editorial-sidebar input:focus, .editorial-sidebar textarea:focus, .editorial-sidebar select:focus { outline: none; border-color: #111111 !important; box-shadow: none !important; }
+.editorial-audio button { border-radius: 0 !important; }
+.editorial-audio input[type="range"] { accent-color: #111111; }
