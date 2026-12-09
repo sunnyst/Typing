@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BookOpen, Bookmark, Check } from "lucide-react";
+import { BookOpen, Bookmark, Check, Volume2 } from "lucide-react";
 import { isNotebookSaved, saveNotebookEntry } from "@/components/NotebookPanel";
 
 interface Meaning {
@@ -10,6 +10,7 @@ interface Meaning {
 interface Entry {
   word: string;
   phonetic?: string;
+  audio?: string;
   meanings: Meaning[];
 }
 
@@ -27,9 +28,11 @@ export function DictionaryTooltip({ word, x, y, onMouseEnter, onMouseLeave }: Di
   const [entry, setEntry] = useState<Entry | null>(null);
   const [state, setState] = useState<"loading" | "ok" | "missing">("loading");
   const [saved, setSaved] = useState(false);
+  const [audioError, setAudioError] = useState(false);
 
   useEffect(() => {
     setSaved(isNotebookSaved(word));
+    setAudioError(false);
   }, [word]);
 
   useEffect(() => {
@@ -64,9 +67,11 @@ export function DictionaryTooltip({ word, x, y, onMouseEnter, onMouseLeave }: Di
           return;
         }
         const raw = data[0];
+        const phonetics = raw.phonetics ?? [];
         const parsed: Entry = {
           word: raw.word,
-          phonetic: raw.phonetic || raw.phonetics?.find((p: { text?: string }) => p.text)?.text,
+          phonetic: raw.phonetic || phonetics.find((p: { text?: string }) => p.text)?.text,
+          audio: phonetics.find((p: { audio?: string }) => p.audio && p.audio.trim())?.audio,
           meanings: (raw.meanings ?? []).map((m: { partOfSpeech: string; definitions: { definition: string; example?: string }[] }) => ({
             partOfSpeech: m.partOfSpeech,
             definitions: m.definitions ?? [],
@@ -91,6 +96,13 @@ export function DictionaryTooltip({ word, x, y, onMouseEnter, onMouseLeave }: Di
   const left = Math.min(Math.max(8, x + 14), Math.max(8, window.innerWidth - 300));
   const top = Math.min(y + 18, Math.max(8, window.innerHeight - maxHeight - 8));
 
+  const playPronunciation = () => {
+    if (!entry?.audio) return;
+    setAudioError(false);
+    const audio = new Audio(entry.audio);
+    audio.play().catch(() => setAudioError(true));
+  };
+
   return (
     <div
       data-dictionary-tooltip
@@ -104,7 +116,19 @@ export function DictionaryTooltip({ word, x, y, onMouseEnter, onMouseLeave }: Di
         <BookOpen size={14} className="text-amber-500 flex-none" />
         <span className="font-bold text-slate-900">{word}</span>
         {entry?.phonetic && <span className="text-slate-400 text-xs">{entry.phonetic}</span>}
+        {entry?.audio && (
+          <button
+            type="button"
+            aria-label={`Play pronunciation of ${word}`}
+            title="Listen to pronunciation"
+            onClick={playPronunciation}
+            className="ml-auto inline-flex h-7 w-7 flex-none items-center justify-center rounded-full text-amber-700 hover:bg-amber-50"
+          >
+            <Volume2 size={16} />
+          </button>
+        )}
       </div>
+      {audioError && <p className="mt-1 text-xs text-rose-500">Audio could not be played. Please try again.</p>}
       {state === "loading" && <p className="mt-2 text-slate-400">Looking up…</p>}
       {state === "missing" && <p className="mt-2 text-slate-400">No definition found.</p>}
       {state === "ok" && entry && (
