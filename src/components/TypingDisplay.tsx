@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useMemo, useState } from "react";
+import { forwardRef, useCallback, useMemo, useRef, useState } from "react";
 import { DictionaryTooltip } from "@/components/DictionaryTooltip";
 
 type CharState = "correct" | "incorrect" | "pending";
@@ -45,25 +45,43 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
   function TypingDisplay({ chars, charStates, input, onChange }, ref) {
     const [hover, setHover] = useState<{ word: string; x: number; y: number } | null>(null);
     const [pinned, setPinned] = useState<{ word: string; x: number; y: number } | null>(null);
+    const closeTimer = useRef<number | null>(null);
     const tooltip = pinned ?? hover;
 
     const spans = useMemo(() => buildWordSpans(chars, charStates, input), [chars, charStates, input]);
 
+    const cancelHoverClose = useCallback(() => {
+      if (closeTimer.current !== null) {
+        window.clearTimeout(closeTimer.current);
+        closeTimer.current = null;
+      }
+    }, []);
+
+    const scheduleHoverClose = useCallback(() => {
+      cancelHoverClose();
+      closeTimer.current = window.setTimeout(() => {
+        setHover(null);
+        closeTimer.current = null;
+      }, 180);
+    }, [cancelHoverClose]);
+
     const showHover = useCallback((word: string, el: HTMLElement) => {
       if (!word || pinned) return;
+      cancelHoverClose();
       const r = el.getBoundingClientRect();
       setHover({ word, x: r.left, y: r.bottom });
-    }, [pinned]);
+    }, [pinned, cancelHoverClose]);
 
     const togglePin = useCallback((word: string, el: HTMLElement) => {
       if (!word) return;
+      cancelHoverClose();
       if (pinned?.word === word) {
         setPinned(null);
         return;
       }
       const r = el.getBoundingClientRect();
       setPinned({ word, x: r.left, y: r.bottom });
-    }, [pinned?.word]);
+    }, [pinned?.word, cancelHoverClose]);
 
     return (
       <div
@@ -92,7 +110,7 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
                   (pinned?.word === span.word ? "bg-amber-100" : "hover:bg-amber-50")
                 }
                 onMouseEnter={(e) => showHover(span.word, e.currentTarget)}
-                onMouseLeave={() => setHover(null)}
+                onMouseLeave={scheduleHoverClose}
                 onClick={(e) => {
                   e.stopPropagation();
                   togglePin(span.word, e.currentTarget);
@@ -125,6 +143,8 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
             word={tooltip.word}
             x={tooltip.x}
             y={tooltip.y}
+            onMouseEnter={cancelHoverClose}
+            onMouseLeave={scheduleHoverClose}
           />
         )}
       </div>
