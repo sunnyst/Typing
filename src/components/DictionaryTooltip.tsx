@@ -122,6 +122,17 @@ export function DictionaryTooltip({ word, x, y, onMouseEnter, onMouseLeave }: Di
           ))}
         </div>
       )}
+      <button
+        type="button"
+        onClick={() => {
+          const meaning = entry?.meanings.flatMap((m) => m.definitions).slice(0, 3).map((d) => d.definition).join("\n") ?? "";
+          if (saveNotebookEntry({ text: word, meaning, kind: "word" })) setSaved(true);
+        }}
+        className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700 hover:bg-amber-100"
+      >
+        {saved ? <Check size={14} /> : <Bookmark size={14} />}
+        {saved ? "Saved to notebook" : "Save word to notebook"}
+      </button>
     </div>
   );
 }
