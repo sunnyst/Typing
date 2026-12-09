@@ -4,6 +4,7 @@ import { DictionaryTooltip } from "@/components/DictionaryTooltip";
 type CharState = "correct" | "incorrect" | "pending";
 type ViewMode = "original" | "chunks" | "structure";
 type SentenceRole = "subject" | "verb" | "object" | "other";
+type MarkType = "highlight" | "underline";
 
 interface TypingDisplayProps {
   chars: string[];
@@ -46,6 +47,10 @@ function buildWordSpans(chars: string[], charStates: CharState[], input: string)
 export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>(
   function TypingDisplay({ chars, charStates, input, onChange }, ref) {
     const [viewMode, setViewMode] = useState<ViewMode>("original");
+    const [marks, setMarks] = useState<Record<number, MarkType>>({});
+    const [selectedIndices, setSelectedIndices] = useState<number[]>([]);
+    const passageKey = "typing-passage-marks:" + chars.join("");
+    const [loadedMarkKey, setLoadedMarkKey] = useState("");
     const [hover, setHover] = useState<{ word: string; x: number; y: number } | null>(null);
     const [pinned, setPinned] = useState<{ word: string; x: number; y: number } | null>(null);
     const closeTimer = useRef<number | null>(null);
@@ -53,6 +58,39 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
 
     const spans = useMemo(() => buildWordSpans(chars, charStates, input), [chars, charStates, input]);
     const annotations = useMemo(() => annotateSpans(spans), [spans]);
+
+    useEffect(() => {
+      try { const saved = localStorage.getItem(passageKey); setMarks(saved ? JSON.parse(saved) as Record<number, MarkType> : {}); }
+      catch { setMarks({}); }
+      setLoadedMarkKey(passageKey);
+      setSelectedIndices([]);
+    }, [passageKey]);
+    useEffect(() => {
+      if (loadedMarkKey !== passageKey) return;
+      try { localStorage.setItem(passageKey, JSON.stringify(marks)); } catch { /* storage unavailable */ }
+    }, [marks, passageKey, loadedMarkKey]);
+    const captureSelection = useCallback(() => {
+      const selection = window.getSelection();
+      if (!selection || selection.isCollapsed || !selection.toString().trim()) { setSelectedIndices([]); return; }
+      const paper = document.querySelector(".paper-typing-lines");
+      if (!paper || !paper.contains(selection.anchorNode) || !paper.contains(selection.focusNode)) { setSelectedIndices([]); return; }
+      const range = selection.getRangeAt(0);
+      const indices: number[] = [];
+      paper.querySelectorAll<HTMLElement>("[data-span-index]").forEach((el) => {
+        try { if (range.intersectsNode(el) && el.dataset.spanIndex !== undefined) indices.push(Number(el.dataset.spanIndex)); } catch { /* ignore */ }
+      });
+      setSelectedIndices([...new Set(indices)]);
+    }, []);
+    const applyMark = useCallback((type: MarkType | "clear") => {
+      if (!selectedIndices.length) return;
+      setMarks((previous) => {
+        const next = { ...previous };
+        selectedIndices.forEach((index) => { if (type === "clear") delete next[index]; else next[index] = type; });
+        return next;
+      });
+      setSelectedIndices([]);
+      window.getSelection()?.removeAllRanges();
+    }, [selectedIndices]);
 
     const cancelHoverClose = useCallback(() => {
       if (closeTimer.current !== null) {
@@ -147,6 +185,8 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
         )}
         <div
           aria-hidden
+          onMouseUp={captureSelection}
+          onTouchEnd={captureSelection}
           className="paper-typing-lines min-h-[220px] whitespace-pre-wrap break-words border-y border-[#d6d2c9] px-3 py-5 font-mono text-base leading-[2.12] tracking-[0.015em] text-[#111] sm:px-5 sm:py-6 sm:text-lg"
         >
           {spans.map((span, i) => {
@@ -168,8 +208,11 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
                 )}
                 <span
                 data-dictionary-word
+                data-span-index={i}
                 className={
                   "cursor-pointer rounded transition-colors " +
+                  (marks[i] === "highlight" ? "bg-yellow-200 shadow-[inset_0_-0.55em_0_rgba(253,224,71,0.65)] " : "") +
+                  (marks[i] === "underline" ? "underline decoration-2 underline-offset-4 decoration-[#9a5142] " : "") +
                   (viewMode === "structure"
                     ? roleClass + " px-0.5 " + (pinned?.word === span.word ? "ring-1 ring-amber-400" : "hover:ring-1 hover:ring-amber-300")
                     : (pinned?.word === span.word ? "bg-amber-100" : "hover:bg-amber-50"))
@@ -194,6 +237,14 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
             );
           })}
         </div>
+        {selectedIndices.length > 0 && (
+          <div className="my-3 flex flex-wrap items-center gap-2 text-xs" role="toolbar" aria-label="Text marking tools">
+            <span className="mr-1 text-[#77736b]">Mark selected text:</span>
+            <button type="button" onClick={() => applyMark("highlight")} className="border border-[#d5d1c8] bg-yellow-200 px-3 py-2 font-semibold text-[#333] hover:bg-yellow-300">Highlighter</button>
+            <button type="button" onClick={() => applyMark("underline")} className="border border-[#d5d1c8] px-3 py-2 font-semibold underline decoration-2 underline-offset-2">Underline</button>
+            <button type="button" onClick={() => applyMark("clear")} className="border border-[#d5d1c8] px-3 py-2 text-[#68665f] hover:border-[#111]">Remove mark</button>
+          </div>
+        )}
         <textarea
           ref={ref}
           className="absolute inset-0 h-full w-full resize-none opacity-0 pointer-events-none"
