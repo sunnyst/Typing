@@ -33,9 +33,9 @@ export function ParagraphPicker({ current, onSelect, completed }: ParagraphPicke
                 const isSubheading =
                   /^(The (?:First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth|Eleventh|Twelfth|Thirteenth|Fourteenth) Tuesday\\b|The Audiovisual\\b|Graduation$|Conclusion$)/.test(paragraphText);
                 return (
-                  <>
+                  <div key={idx} className="contents">
                   {isSubheading && (
-                    <div key={idx + "-heading"} className="w-full basis-full pt-2 pb-0.5 text-xs font-bold uppercase tracking-wide text-amber-700">
+                    <div key={idx + "-heading"} className="w-full basis-full pt-2 pb-0.5 text-xs font-bold tracking-wide text-amber-700">
                       {paragraphText}
                     </div>
                   )}
@@ -54,7 +54,7 @@ export function ParagraphPicker({ current, onSelect, completed }: ParagraphPicke
                   >
                     {idx + 1}
                   </button>
-                  </>
+                  </div>
                 );
               })}
             </div>
