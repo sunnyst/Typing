@@ -7,6 +7,7 @@ import { ResultPanel } from "@/components/ResultPanel";
 import { ParagraphPicker } from "@/components/ParagraphPicker";
 import { RecordsPanel } from "@/components/RecordsPanel";
 import { AudioPlayer } from "@/components/AudioPlayer";
+import { NotebookPanel } from "@/components/NotebookPanel";
 import { saveRecord } from "@/lib/records";
 
 interface CompletedRecord {
@@ -143,6 +144,7 @@ export default function App() {
         <aside className="space-y-6 lg:sticky lg:top-8">
           <ParagraphPicker current={paragraphIndex} onSelect={goTo} completed={completed} />
           <RecordsPanel />
+          <NotebookPanel />
         </aside>
       </main>
     </div>
