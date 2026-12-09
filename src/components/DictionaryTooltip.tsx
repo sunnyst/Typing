@@ -28,10 +28,12 @@ export function DictionaryTooltip({ word, x, y, onMouseEnter, onMouseLeave }: Di
   const [entry, setEntry] = useState<Entry | null>(null);
   const [state, setState] = useState<"loading" | "ok" | "missing">("loading");
   const [saved, setSaved] = useState(false);
+  const [koreanMeaning, setKoreanMeaning] = useState("");
   const [audioError, setAudioError] = useState(false);
 
   useEffect(() => {
     setSaved(isNotebookSaved(word));
+    setKoreanMeaning("");
     setAudioError(false);
   }, [word]);
 
