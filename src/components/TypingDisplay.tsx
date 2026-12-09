@@ -106,7 +106,12 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
     return (
       <div
         className="relative cursor-text"
-        onClick={(e) => (e.currentTarget.querySelector("textarea") as HTMLTextAreaElement)?.focus()}
+        onClick={(e) => {
+          // Keep native text selection visible after dragging across the displayed passage.
+          const selection = window.getSelection();
+          if (selection && !selection.isCollapsed) return;
+          (e.currentTarget.querySelector("textarea") as HTMLTextAreaElement)?.focus();
+        }}
       >
         <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label="Reading view">
           <span className="mr-1 text-xs font-semibold text-slate-500">Reading view</span>
