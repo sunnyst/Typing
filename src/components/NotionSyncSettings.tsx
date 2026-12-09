@@ -1,11 +1,12 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Cloud, CheckCircle2, AlertCircle, Save } from "lucide-react";
-import { getNotionSyncEndpoint, setNotionSyncEndpoint, NOTION_SYNC_EVENT } from "@/lib/notionSync";
+import { Cloud, CheckCircle2, AlertCircle, Save, RefreshCw } from "lucide-react";
+import { getNotionSyncEndpoint, setNotionSyncEndpoint, NOTION_SYNC_EVENT, syncEntryToNotion } from "@/lib/notionSync";
 
 export function NotionSyncSettings() {
   const [endpoint, setEndpoint] = useState(getNotionSyncEndpoint());
   const [saved, setSaved] = useState(Boolean(getNotionSyncEndpoint()));
   const [status, setStatus] = useState("");
+  const [syncing, setSyncing] = useState(false);
 
   useEffect(() => {
     const onStatus = (event: Event) => {
@@ -15,6 +16,33 @@ export function NotionSyncSettings() {
     window.addEventListener(NOTION_SYNC_EVENT, onStatus);
     return () => window.removeEventListener(NOTION_SYNC_EVENT, onStatus);
   }, []);
+
+  const syncExisting = async () => {
+    if (!getNotionSyncEndpoint()) {
+      setStatus("Save your Worker URL first.");
+      return;
+    }
+    let entries: { text: string; meaning?: string; kind?: "word" | "phrase" | "sentence" }[] = [];
+    try {
+      const raw = localStorage.getItem("typing-vocabulary-notebook");
+      entries = raw ? JSON.parse(raw) : [];
+    } catch {
+      setStatus("Could not read the local notebook.");
+      return;
+    }
+    if (!Array.isArray(entries) || entries.length === 0) {
+      setStatus("There are no local entries to import.");
+      return;
+    }
+    setSyncing(true);
+    setStatus("Sending saved entries to Notion…");
+    let success = 0;
+    for (const entry of entries) {
+      if (entry?.text && await syncEntryToNotion(entry)) success += 1;
+    }
+    setSyncing(false);
+    setStatus(`Finished: ${success} of ${entries.length} entries synced or already in Notion.`);
+  };
 
   const save = (event: FormEvent) => {
     event.preventDefault();
@@ -47,6 +75,10 @@ export function NotionSyncSettings() {
               <Save size={14} /> Save settings
             </button>
           </form>
+          <button type="button" onClick={syncExisting} disabled={syncing || !saved}
+            className="mt-3 inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50">
+            <RefreshCw size={13} className={syncing ? "animate-spin" : ""} /> {syncing ? "Syncing saved entries…" : "Import existing local entries"}
+          </button>
           <div className="mt-2 flex items-center gap-2 text-xs">
             {saved ? <CheckCircle2 size={14} className="text-emerald-600" /> : <AlertCircle size={14} className="text-amber-600" />}
             <span className="text-slate-500">{status || (saved ? "Endpoint configured for this browser." : "Not connected yet. Set up the Worker first.")}</span>
