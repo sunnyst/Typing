@@ -75,7 +75,7 @@ export function AudioPlayer() {
         onClick={toggle}
         disabled={failed}
         aria-label={playing ? "Pause audio" : "Play audio"}
-        className="flex h-10 w-10 flex-none items-center justify-center border border-white/30 bg-white text-black transition-colors hover:bg-neutral-200 disabled:bg-neutral-700 disabled:text-neutral-400"
+        className="flex h-10 w-10 flex-none items-center justify-center border border-neutral-700 bg-black text-white transition-colors hover:bg-neutral-900 disabled:bg-neutral-800 disabled:text-neutral-500"
       >
         {playing ? <Pause size={18} /> : <Play size={18} className="ml-0.5" />}
       </button>
