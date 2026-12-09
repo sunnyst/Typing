@@ -297,4 +297,3 @@ export function NotebookPage({ onBack }: { onBack: () => void }) {
     </main>
   );
 }
-}
