@@ -1,4 +1,4 @@
-const page3Text = \`The Third Tuesday We Talk About Regrets
+const page3Text = `The Third Tuesday We Talk About Regrets
 
 The next Tuesday, I arrived with the normal bags of food-pasta with corn, potato salad, apple cobbler—and something else: a Sony tape recorder.
 
@@ -358,7 +358,7 @@ I raise my voice and do the Gehrig imitation, where the words bounce off the sta
 
 Morrie closes his eyes and nods slowly.
 
-“Yeah. Well. I didn’t say that.”\`;
+“Yeah. Well. I didn’t say that.”`;
 
 export const page3Paragraphs = page3Text
   .split(/\n\s*\n/)
