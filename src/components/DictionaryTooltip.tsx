@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { BookOpen } from "lucide-react";
+import { BookOpen, Bookmark, Check } from "lucide-react";
+import { isNotebookSaved, saveNotebookEntry } from "@/components/NotebookPanel";
 
 interface Meaning {
   partOfSpeech: string;
@@ -25,6 +26,11 @@ interface DictionaryTooltipProps {
 export function DictionaryTooltip({ word, x, y, onMouseEnter, onMouseLeave }: DictionaryTooltipProps) {
   const [entry, setEntry] = useState<Entry | null>(null);
   const [state, setState] = useState<"loading" | "ok" | "missing">("loading");
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    setSaved(isNotebookSaved(word));
+  }, [word]);
 
   useEffect(() => {
     let cancelled = false;
