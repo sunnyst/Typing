@@ -133,7 +133,7 @@ export function NotebookPanel() {
         <textarea
           value={meaning}
           onChange={(event) => setMeaning(event.target.value)}
-          placeholder="Meaning or your notes (optional)"
+          placeholder="한국어 뜻이나 자연스러운 해석을 입력하세요."
           rows={2}
           className="w-full resize-y rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-amber-400"
         />
@@ -244,8 +244,8 @@ export function NotebookPage({ onBack }: { onBack: () => void }) {
               <label className="vocab-field-label">WORD OR EXPRESSION
                 <input value={text} onChange={(event) => setText(event.target.value)} placeholder="e.g. depend on" className="vocab-input mt-2 w-full" required />
               </label>
-              <label className="vocab-field-label">MEANING / PERSONAL NOTE
-                <textarea value={meaning} onChange={(event) => setMeaning(event.target.value)} placeholder="Definition, translation, or an example…" rows={4} className="vocab-input mt-2 w-full resize-y" />
+              <label className="vocab-field-label">KOREAN MEANING / NOTES
+                <textarea value={meaning} onChange={(event) => setMeaning(event.target.value)} placeholder="한국어 뜻이나 문장 전체의 자연스러운 해석을 입력하세요." rows={4} className="vocab-input mt-2 w-full resize-y" />
               </label>
               <button type="submit" className="vocab-save flex w-full items-center justify-center gap-2"><Plus size={15} /> Save entry <ArrowLeft size={13} className="rotate-180" /></button>
             </form>
