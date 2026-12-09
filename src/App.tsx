@@ -31,7 +31,9 @@ export default function App() {
         ? "https://esl-bits.eu/Novellas.for.ESL.Students/Tuesdays/04/z.mp3"
         : section?.title === "Page 3"
           ? "https://esl-bits.eu/Novellas.for.ESL.Students/Tuesdays/03/z.mp3"
-          : "https://esl-bits.eu/Novellas.for.ESL.Students/Tuesdays/02/z.mp3";
+          : section?.title === "Page 2"
+            ? "https://esl-bits.eu/Novellas.for.ESL.Students/Tuesdays/02/z.mp3"
+            : "https://esl-bits.eu/Novellas.for.ESL.Students/Tuesdays/01/z.mp3";
   const goTo = useCallback((index: number) => setParagraphIndex(Math.max(0, Math.min(allParagraphs.length - 1, index))), []);
   const retry = useCallback(() => {
     session.reset();
