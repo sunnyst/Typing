@@ -18,9 +18,11 @@ interface DictionaryTooltipProps {
   word: string;
   x: number;
   y: number;
+  onMouseEnter?: () => void;
+  onMouseLeave?: () => void;
 }
 
-export function DictionaryTooltip({ word, x, y }: DictionaryTooltipProps) {
+export function DictionaryTooltip({ word, x, y, onMouseEnter, onMouseLeave }: DictionaryTooltipProps) {
   const [entry, setEntry] = useState<Entry | null>(null);
   const [state, setState] = useState<"loading" | "ok" | "missing">("loading");
 
@@ -79,13 +81,16 @@ export function DictionaryTooltip({ word, x, y }: DictionaryTooltipProps) {
 
   if (!word) return null;
 
-  const left = Math.min(Math.max(8, x + 14), window.innerWidth - 300);
-  const top = Math.min(y + 18, window.innerHeight - 220);
+  const maxHeight = Math.min(window.innerHeight * 0.6, 384);
+  const left = Math.min(Math.max(8, x + 14), Math.max(8, window.innerWidth - 300));
+  const top = Math.min(y + 18, Math.max(8, window.innerHeight - maxHeight - 8));
 
   return (
     <div
-      className="fixed z-50 w-72 max-h-60 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg p-4 text-sm pointer-events-none"
-      style={{ left, top }}
+      className="fixed z-50 w-72 max-h-[60vh] overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white shadow-lg p-4 text-sm pointer-events-auto"
+      style={{ left, top, maxHeight }}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
       role="tooltip"
     >
       <div className="flex items-center gap-2">
