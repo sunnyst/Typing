@@ -225,7 +225,27 @@ function annotateSpans(spans: WordSpanInfo[]): { roles: Map<number, SentenceRole
     if (span.word) tokens.push({ index, word: span.word.toLowerCase(), raw: span.chars.map((c) => c.ch).join("") });
   });
 
-  const verbWords = new Set(("am is are was were be been being have has had do does did can could will would shall should may might must get gets got make makes made take takes took give gives gave go goes went come comes came see sees saw know knows knew think thinks thought say says said tell tells told feel feels felt find finds found look looks looked seem seems become became begin begins began start starts started stop stops stopped live lives lived die dies died love loves liked like want wants need needs work works worked use uses used keep keeps kept leave leaves left put puts read write wrote walk walks walked talk talks talked ask asks asked answer answers answered learn learns learned teach teaches taught study studies studied sit sits sat stand stands stood listen listens listened watch watches watched hear hears heard bring brings brought buy buys bought call calls called try tries tried move moves moved turn turns turned open opens opened close closes closed help helps helped play plays played speak speaks spoke explain explains explained happen happens happened matter matters mean means meant remain remains met\".split(" "));
+  const verbWords = new Set([
+    "am", "is", "are", "was", "were", "be", "been", "being",
+    "have", "has", "had", "do", "does", "did", "can", "could", "will", "would", "shall", "should", "may", "might", "must",
+    "get", "gets", "got", "make", "makes", "made", "take", "takes", "took", "give", "gives", "gave",
+    "go", "goes", "went", "come", "comes", "came", "see", "sees", "saw", "know", "knows", "knew",
+    "think", "thinks", "thought", "say", "says", "said", "tell", "tells", "told", "feel", "feels", "felt",
+    "find", "finds", "found", "look", "looks", "looked", "seem", "seems", "become", "became",
+    "begin", "begins", "began", "start", "starts", "started", "stop", "stops", "stopped",
+    "live", "lives", "lived", "die", "dies", "died", "love", "loved", "likes", "liked", "like",
+    "want", "wants", "need", "needs", "work", "works", "worked", "use", "uses", "used",
+    "keep", "keeps", "kept", "leave", "leaves", "left", "put", "puts", "read", "write", "wrote",
+    "walk", "walks", "walked", "talk", "talks", "talked", "ask", "asks", "asked",
+    "answer", "answers", "answered", "learn", "learns", "learned", "teach", "teaches", "taught",
+    "study", "studies", "studied", "sit", "sits", "sat", "stand", "stands", "stood",
+    "listen", "listens", "watched", "watch", "watches", "hear", "hears", "heard",
+    "bring", "brings", "brought", "buy", "buys", "bought", "call", "calls", "called",
+    "try", "tries", "tried", "move", "moves", "moved", "turn", "turns", "turned",
+    "open", "opens", "opened", "close", "closes", "closed", "help", "helps", "helped",
+    "play", "plays", "played", "speak", "speaks", "spoke", "explain", "explains", "explained",
+    "happen", "happens", "matter", "matters", "mean", "means", "meant", "remain", "remains", "met"
+  ]);
   const prepositions = new Set(("in on at with for from by after before during through over under into onto around about against between among without within").split(" "));
   const conjunctions = new Set(("and but or because although when while if since").split(" "));
   const relativeWords = new Set(("where who which whom whose").split(" "));
