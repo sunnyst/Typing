@@ -225,15 +225,27 @@ function annotateSpans(spans: WordSpanInfo[]): { roles: Map<number, SentenceRole
     if (span.word) tokens.push({ index, word: span.word.toLowerCase(), raw: span.chars.map((c) => c.ch).join("") });
   });
 
-  const verbWords = new Set("am is are was were be been being have has had do does did can could will would shall should may might must get gets got make makes made take takes took give gives gave go goes went come comes came see sees saw know knows knew think thinks thought say says said tell tells told feel feels felt find finds found look looks looked seem seems become became begin begins began start starts started stop stops stopped live lives lived die dies died love loves liked like want wants need needs work works worked use uses used keep keeps kept leave leaves left put puts read write wrote walk walks walked talk talks talked ask asks asked answer answers answered learn learns learned teach teaches taught study studies studied sit sits sat stand stands stood listen listens listened watch watches watched hear hears heard bring brings brought buy buys bought call calls called try tries tried move moves moved turn turns turned open opens opened close closes closed help helps helped play plays played speak speaks spoke explain explains explained happen happens happened matter matters mean means meant remain remains".split(" "));
+  const verbWords = new Set(("am is are was were be been being have has had do does did can could will would shall should may might must get gets got make makes made take takes took give gives gave go goes went come comes came see sees saw know knows knew think thinks thought say says said tell tells told feel feels felt find finds found look looks looked seem seems become became begin begins began start starts started stop stops stopped live lives lived die dies died love loves liked like want wants need needs work works worked use uses used keep keeps kept leave leaves left put puts read write wrote walk walks walked talk talks talked ask asks asked answer answers answered learn learns learned teach teaches taught study studies studied sit sits sat stand stands stood listen listens listened watch watches watched hear hears heard bring brings brought buy buys bought call calls called try tries tried move moves moved turn turns turned open opens opened close closes closed help helps helped play plays played speak speaks spoke explain explains explained happen happens happened matter matters mean means meant remain remains met\".split(" "));
   const prepositions = new Set(("in on at with for from by after before during through over under into onto around about against between among without within").split(" "));
-  const conjunctions = new Set(("and but or because although when while if since as who which that").split(" "));
+  const conjunctions = new Set(("and but or because although when while if since").split(" "));
+  const relativeWords = new Set(("where who which whom whose").split(" "));
+  const auxiliaries = new Set(("am is are was were be been being have has had do does did can could will would shall should may might must").split(" "));
+  const participleLike = (word: string) => /(?:ed|en|wn|ung|ought|aught)$/.test(word) || ["been", "gone", "done", "made", "taught", "left", "felt", "kept", "seen", "known", "given", "taken", "written", "spoken", "brought", "bought", "thought"].includes(word);
 
   let sentence: typeof tokens = [];
   const processSentence = () => {
     if (!sentence.length) return;
+
+    // Find the first likely predicate verb, then separate the subject from the predicate.
+    // Keep auxiliary + participle together (e.g. "was taught", "has seen").
     let verbPos = sentence.findIndex((t, i) => i > 0 && (verbWords.has(t.word) || /(?:ed|ing)$/.test(t.word)));
     if (verbPos < 0 && sentence.length > 1 && verbWords.has(sentence[0].word)) verbPos = 0;
+    if (verbPos > 0 && auxiliaries.has(sentence[verbPos].word) && sentence[verbPos + 1] && participleLike(sentence[verbPos + 1].word)) {
+      // The auxiliary starts the predicate chunk; keep the two words together.
+    }
+    if (verbPos > 0) slashBefore.add(sentence[verbPos].index);
+
+    // Label a rough sentence structure estimate for the color view.
     if (verbPos < 0) {
       sentence.forEach((t) => roles.set(t.index, "other"));
       sentence = [];
@@ -242,7 +254,7 @@ function annotateSpans(spans: WordSpanInfo[]): { roles: Map<number, SentenceRole
     sentence.forEach((t, i) => {
       if (i < verbPos) roles.set(t.index, "subject");
       else if (i === verbPos || (i > verbPos && i <= verbPos + 1 && ["not", "to"].includes(t.word))) roles.set(t.index, "verb");
-      else if (i > verbPos && !prepositions.has(t.word) && !conjunctions.has(t.word)) roles.set(t.index, "object");
+      else if (i > verbPos && !prepositions.has(t.word) && !conjunctions.has(t.word) && !relativeWords.has(t.word)) roles.set(t.index, "object");
       else roles.set(t.index, "other");
     });
     sentence = [];
@@ -251,7 +263,11 @@ function annotateSpans(spans: WordSpanInfo[]): { roles: Map<number, SentenceRole
   tokens.forEach((token, i) => {
     if (i > 0) {
       const previous = tokens[i - 1];
-      if (/[;,]$/.test(previous.raw) || prepositions.has(token.word) || conjunctions.has(token.word)) slashBefore.add(token.index);
+      // Start a new chunk at a complete prepositional phrase or a clause boundary,
+      // not between a preposition and the noun phrase that follows it.
+      if (/[;,]$/.test(previous.raw) || prepositions.has(token.word) || conjunctions.has(token.word) || relativeWords.has(token.word)) {
+        slashBefore.add(token.index);
+      }
     }
     sentence.push(token);
     if (/[.!?]["')\]]*$/.test(token.raw)) processSentence();
