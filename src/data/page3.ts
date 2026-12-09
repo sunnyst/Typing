@@ -361,6 +361,6 @@ Morrie closes his eyes and nods slowly.
 “Yeah. Well. I didn’t say that.”\`;
 
 export const page3Paragraphs = page3Text
-  .split(/\\n\\s*\\n/)
+  .split(/\n\s*\n/)
   .map((paragraph) => paragraph.trim())
   .filter(Boolean);
