@@ -92,6 +92,29 @@ export default function App() {
 
               <div className="editorial-progress-track" aria-label="Paragraph progress"><div style={{ width: session.progress + "%" }} /></div>
               <section className="editorial-writing-area">
+                <nav aria-label="Jump to page" className="mb-5 flex flex-wrap items-center gap-2">
+                  <span className="mr-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[#68665f]">PAGE</span>
+                  {Array.from({ length: 7 }, (_, i) => {
+                    const pageNumber = i + 1;
+                    const pageIndex = pageNumber === 1
+                      ? 0
+                      : allParagraphs.findIndex((p) => passageSections[p.section]?.title === `Page ${pageNumber}`);
+                    const isCurrentPage = pageNumber === 1
+                      ? !/^Page [2-7]$/.test(section?.title ?? "")
+                      : section?.title === `Page ${pageNumber}`;
+                    return (
+                      <button
+                        key={pageNumber}
+                        type="button"
+                        onClick={() => goTo(pageIndex >= 0 ? pageIndex : 0)}
+                        aria-current={isCurrentPage ? "page" : undefined}
+                        className={`flex h-9 min-w-9 items-center justify-center border px-3 text-xs font-semibold transition-colors ${isCurrentPage ? "border-[#111] bg-[#111] text-white" : "border-[#d1cec6] bg-transparent text-[#333] hover:border-[#111]"}`}
+                      >
+                        {pageNumber}
+                      </button>
+                    );
+                  })}
+                </nav>
                 <div className="editorial-section-label"><span>01 / TRANSCRIBE</span><span>CLICK A WORD FOR ITS DEFINITION</span></div>
                 <TypingDisplay ref={session.inputRef} chars={session.chars} charStates={session.charStates} input={session.input} onChange={session.handleChange} />
                 {!finished && !session.isError && session.input.length === 0 && <p className="editorial-hint">Begin typing to start the clock. Take your time; accuracy comes first.</p>}
