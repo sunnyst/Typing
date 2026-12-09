@@ -21,6 +21,9 @@ export default function App() {
   const session = useTypingSession(target);
   const { stats, finished, inputRef } = session;
   const section = passageSections[allParagraphs[paragraphIndex]?.section ?? 0];
+  const audioUrl = section?.title === "Page 3"
+    ? "https://esl-bits.eu/Novellas.for.ESL.Students/Tuesdays/03/z.mp3"
+    : "https://esl-bits.eu/Novellas.for.ESL.Students/Tuesdays/02/z.mp3";
   const goTo = useCallback((index: number) => setParagraphIndex(Math.max(0, Math.min(allParagraphs.length - 1, index))), []);
   const retry = useCallback(() => {
     session.reset();
@@ -99,7 +102,7 @@ export default function App() {
           </div>
 
           <div className="editorial-support-grid">
-            <section className="editorial-audio"><div className="editorial-mini-heading"><Activity size={13} /> LISTEN & FOLLOW</div><AudioPlayer /></section>
+            <section className="editorial-audio"><div className="editorial-mini-heading"><Activity size={13} /> LISTEN & FOLLOW</div><AudioPlayer key={audioUrl} src={audioUrl} /></section>
             <aside className="editorial-sidebar">
               <ParagraphPicker current={paragraphIndex} onSelect={goTo} completed={completed} />
               <RecordsPanel />
