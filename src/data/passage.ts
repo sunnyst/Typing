@@ -1,5 +1,6 @@
 import { page2Paragraphs } from "@/data/page2";
 import { page3Paragraphs } from "@/data/page3";
+import { page4Paragraphs } from "@/data/page4";
 
 export interface PassageSection {
   title: string;
@@ -193,6 +194,7 @@ export const passageSections: PassageSection[] = [
 
 passageSections.push({ title: "Page 2", paragraphs: page2Paragraphs });
 passageSections.push({ title: "Page 3", paragraphs: page3Paragraphs });
+passageSections.push({ title: "Page 4", paragraphs: page4Paragraphs });
 
 export const allParagraphs = passageSections.flatMap(
   (s, si) => s.paragraphs.map((text, pi) => ({ section: si, index: pi, text }))
