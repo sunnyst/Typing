@@ -75,3 +75,19 @@ button { -webkit-tap-highlight-color: transparent; }
 .editorial-sidebar input:focus, .editorial-sidebar textarea:focus, .editorial-sidebar select:focus { outline: none; border-color: #111111 !important; box-shadow: none !important; }
 .editorial-audio button { border-radius: 0 !important; }
 .editorial-audio input[type="range"] { accent-color: #111111; }
+
+/* Align each notebook rule with the rendered text line boxes, not the outer padding. */
+.paper-typing-lines {
+  --paper-line-height: 2.12em;
+  line-height: var(--paper-line-height) !important;
+  background-origin: content-box;
+  background-position: left top;
+  background-size: 100% var(--paper-line-height);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--paper-line-height) - 1px),
+    rgba(91, 87, 78, .22) calc(var(--paper-line-height) - 1px),
+    rgba(91, 87, 78, .22) var(--paper-line-height)
+  );
+}
