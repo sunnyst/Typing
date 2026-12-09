@@ -23,7 +23,7 @@ function buildWordSpans(chars: string[], charStates: CharState[], input: string)
   let letters: string[] = [];
   const flush = () => {
     if (!current.length) return;
-    const word = letters.join("").replace(/['.]+$/, "");
+    const word = letters.join("").replace(/'s$/i, "").replace(/['.]+$/, "");
     spans.push({ chars: current, word: /^[A-Za-z]{2,}$/.test(word) ? word.toLowerCase() : "" });
     current = [];
     letters = [];
