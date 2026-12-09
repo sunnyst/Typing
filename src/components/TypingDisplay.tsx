@@ -113,8 +113,8 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
           (e.currentTarget.querySelector("textarea") as HTMLTextAreaElement)?.focus();
         }}
       >
-        <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label="Reading view">
-          <span className="mr-1 text-xs font-semibold text-slate-500">Reading view</span>
+        <div className="mb-3 flex flex-wrap items-center gap-2 text-[#68665f]" role="group" aria-label="Reading view">
+          <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#77736b]">Reading view</span>
           {([
             ["original", "Original"],
             ["chunks", "Meaning chunks /"],
@@ -127,8 +127,8 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
                 e.stopPropagation();
                 setViewMode(mode);
               }}
-              className={"rounded-lg border px-3 py-1.5 text-xs font-semibold transition " +
-                (viewMode === mode ? "border-amber-300 bg-amber-50 text-amber-800" : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50")}
+              className={"border px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide transition " +
+                (viewMode === mode ? "border-[#111] bg-[#111] text-[#F3F1EC]" : "border-[#d5d1c8] bg-transparent text-[#68665f] hover:border-[#111] hover:text-[#111]")}
             >
               {label}
             </button>
@@ -147,7 +147,7 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
         )}
         <div
           aria-hidden
-          className="whitespace-pre-wrap break-words rounded-2xl bg-slate-50 border border-slate-200 p-6 font-mono text-lg leading-[2.4] tracking-wide min-h-[220px]"
+          className="paper-typing-lines min-h-[220px] whitespace-pre-wrap break-words border-y border-[#d6d2c9] px-3 py-5 font-mono text-base leading-[2.12] tracking-[0.015em] text-[#111] sm:px-5 sm:py-6 sm:text-lg"
         >
           {spans.map((span, i) => {
             if (!span.word) {
@@ -196,7 +196,7 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
         </div>
         <textarea
           ref={ref}
-          className="absolute inset-0 w-full h-full opacity-0 resize-none pointer-events-none"
+          className="absolute inset-0 h-full w-full resize-none opacity-0 pointer-events-none"
           value={input}
           onChange={(e) => onChange(e.target.value)}
           autoFocus
@@ -302,10 +302,10 @@ function annotateSpans(spans: WordSpanInfo[]): { roles: Map<number, SentenceRole
 }
 
 function CharSpan({ ch, state, isCursor }: { ch: string; state: CharState; isCursor: boolean }) {
-  let cls = "text-slate-800";
-  if (state === "correct") cls = "text-emerald-600";
-  else if (state === "incorrect") cls = "text-rose-500 bg-rose-100 rounded";
+  let cls = "text-[#77736b]";
+  if (state === "correct") cls = "text-[#111111]";
+  else if (state === "incorrect") cls = "text-[#8c5148] bg-[#ead8d3] rounded-sm";
   return (
-    <span className={cls + (isCursor ? " border-b-2 border-amber-500" : "")}>{ch}</span>
+    <span className={cls + (isCursor ? " border-b-2 border-[#111111] bg-[#e7e2d8]" : "")}>{ch}</span>
   );
 }
