@@ -145,9 +145,6 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
           className="whitespace-pre-wrap break-words rounded-2xl bg-slate-50 border border-slate-200 p-6 font-mono text-lg leading-[2.4] tracking-wide min-h-[220px]"
         >
           {spans.map((span, i) => {
-            if (viewMode === "chunks" && span.word && annotations.slashBefore.has(i)) {
-              // Slash separators are inserted before likely phrase boundaries.
-            }
             if (!span.word) {
               return (
                 <span key={i}>
