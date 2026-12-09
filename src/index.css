@@ -91,3 +91,67 @@ button { -webkit-tap-highlight-color: transparent; }
     rgba(91, 87, 78, .22) var(--paper-line-height)
   );
 }
+
+/* Vocabulary notebook — matching Swiss editorial print system */
+.vocab-page { background: #F3F1EC; color: #111; }
+.vocab-back { color: #6d6961; transition: color .15s ease; }
+.vocab-back:hover { color: #111; }
+.vocab-masthead { display: flex; align-items: end; justify-content: space-between; gap: 24px; }
+.vocab-heading { min-width: 0; }
+.vocab-kicker { display: flex; align-items: center; gap: 8px; color: #77736b; font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: .16em; }
+.vocab-heading h1 { margin: 15px 0 10px; font-family: 'Playfair Display', Georgia, serif; font-size: clamp(42px, 7vw, 78px); font-weight: 700; line-height: .98; letter-spacing: -.055em; }
+.vocab-heading h1 span { color: #9a5142; }
+.vocab-heading p { color: #6d6961; font-size: 13px; }
+.vocab-total { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; padding: 0 0 4px 24px; border-left: 1px solid #d5d1c8; }
+.vocab-total span, .vocab-total i { font-family: 'DM Mono', monospace; font-size: 8px; font-style: normal; letter-spacing: .12em; color: #77736b; }
+.vocab-total strong { font-family: 'Playfair Display', Georgia, serif; font-size: 54px; font-weight: 600; line-height: 1.15; }
+.vocab-total i { margin-top: 3px; }
+.vocab-rule { height: 1px; margin-bottom: 24px; background: #111; }
+.vocab-form-panel { padding: 23px; border: 1px solid #d5d1c8; background: rgba(255,255,255,.2); }
+.vocab-panel-heading { display: flex; align-items: baseline; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid #d5d1c8; }
+.vocab-panel-heading > span { color: #9a5142; font-family: 'DM Mono', monospace; font-size: 10px; }
+.vocab-panel-heading h2, .vocab-list-top h2 { font-family: 'Playfair Display', Georgia, serif; font-size: 22px; font-weight: 600; letter-spacing: -.025em; }
+.vocab-panel-intro { margin: 15px 0 22px; color: #77736b; font-size: 12px; line-height: 1.7; }
+.vocab-field-label { display: block; color: #77736b; font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: .1em; }
+.vocab-input { display: block; min-width: 0; border: 1px solid #d5d1c8; border-radius: 0; background: #F8F6F1; padding: 11px 12px; color: #111; font-family: 'DM Sans', sans-serif; font-size: 13px; letter-spacing: normal; outline: none; transition: border-color .15s ease; }
+.vocab-input:focus { border-color: #111; box-shadow: none; }
+.vocab-input::placeholder { color: #aaa59b; }
+.vocab-save { min-height: 43px; padding: 11px 14px; background: #111; color: #F3F1EC; font-size: 11px; font-weight: 600; letter-spacing: .04em; transition: background .15s ease; }
+.vocab-save:hover { background: #393731; }
+.vocab-storage-note { margin-top: 14px; color: #8a857b; font-size: 10px; line-height: 1.6; }
+.vocab-list-top { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 2px 0 17px; }
+.vocab-list-top h2 { margin-top: 6px; font-size: 30px; }
+.vocab-count-small { color: #111; font-family: 'DM Mono', monospace; font-size: 12px; }
+.vocab-count-small span { margin-left: 4px; color: #8a857b; font-size: 8px; letter-spacing: .1em; }
+.vocab-search-panel { margin-bottom: 13px; padding: 13px; border: 1px solid #d5d1c8; }
+.vocab-search-wrap { display: flex; align-items: center; gap: 10px; padding: 0 2px 11px; color: #77736b; border-bottom: 1px solid #d5d1c8; }
+.vocab-search-input { width: 100%; min-width: 0; border: 0; outline: none; background: transparent; color: #111; font-size: 12px; }
+.vocab-search-input::placeholder { color: #aaa59b; }
+.vocab-filters { display: flex; flex-wrap: wrap; gap: 7px; padding-top: 12px; }
+.vocab-filter { padding: 6px 10px; border: 1px solid transparent; color: #77736b; font-family: 'DM Mono', monospace; font-size: 9px; text-transform: uppercase; letter-spacing: .04em; }
+.vocab-filter:hover { border-color: #d5d1c8; color: #111; }
+.vocab-filter.is-active { border-color: #111; background: #111; color: #F3F1EC; }
+.vocab-empty { display: flex; flex-direction: column; align-items: center; padding: 52px 22px; border: 1px dashed #c9c4ba; color: #8a857b; text-align: center; }
+.vocab-empty h3 { margin-top: 14px; color: #33312c; font-family: 'Playfair Display', Georgia, serif; font-size: 20px; }
+.vocab-empty p { max-width: 340px; margin-top: 7px; font-size: 12px; line-height: 1.7; }
+.vocab-entry-list { border-top: 1px solid #d5d1c8; }
+.vocab-entry { display: flex; align-items: flex-start; gap: 15px; padding: 19px 8px 19px 2px; border-bottom: 1px solid #d5d1c8; }
+.vocab-entry-index { flex: 0 0 26px; padding-top: 3px; color: #9a5142; font-family: 'DM Mono', monospace; font-size: 10px; }
+.vocab-entry-word { overflow-wrap: anywhere; color: #111; font-family: 'Playfair Display', Georgia, serif; font-size: 21px; font-weight: 600; line-height: 1.35; }
+.vocab-entry-meta { display: flex; align-items: center; gap: 7px; margin-top: 5px; color: #8a857b; font-family: 'DM Mono', monospace; font-size: 8px; text-transform: uppercase; letter-spacing: .09em; }
+.vocab-entry-meaning { margin-top: 10px; white-space: pre-wrap; overflow-wrap: anywhere; color: #5d5a53; font-size: 12px; line-height: 1.75; }
+.vocab-delete { flex: 0 0 auto; padding: 7px; color: #969087; }
+.vocab-delete:hover { background: #e8e3da; color: #9a5142; }
+.vocab-footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 32px; padding-top: 12px; border-top: 1px solid #d5d1c8; color: #858178; font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: .12em; }
+.vocab-page .rounded-2xl, .vocab-page .rounded-xl { border-radius: 0 !important; }
+.vocab-page .shadow-sm { box-shadow: none !important; }
+@media (max-width: 600px) {
+  .vocab-masthead { align-items: start; }
+  .vocab-total { padding-left: 12px; }
+  .vocab-total strong { font-size: 38px; }
+  .vocab-total span, .vocab-total i { max-width: 75px; font-size: 7px; text-align: right; line-height: 1.5; }
+  .vocab-heading h1 { font-size: clamp(39px, 10vw, 56px); }
+  .vocab-heading p { max-width: 220px; font-size: 11px; line-height: 1.6; }
+  .vocab-form-panel { padding: 17px; }
+  .vocab-footer { font-size: 7px; }
+}
