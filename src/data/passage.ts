@@ -190,11 +190,10 @@ export const passageSections: PassageSection[] = [
   }
 ];
 
-export const allParagraphs = [
-  ...passageSections.flatMap(
-    (s, si) => s.paragraphs.map((text, pi) => ({ section: si, index: pi, text }))
-  ),
-  ...page2Paragraphs.map((text, pi) => ({ section: passageSections.length, index: pi, text })),
-];
+passageSections.push({ title: "Page 2", paragraphs: page2Paragraphs });
+
+export const allParagraphs = passageSections.flatMap(
+  (s, si) => s.paragraphs.map((text, pi) => ({ section: si, index: pi, text }))
+);
 
 export const totalParagraphs = allParagraphs.length;
