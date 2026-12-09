@@ -1,3 +1,5 @@
+import { page2Paragraphs } from "@/data/page2";
+
 export interface PassageSection {
   title: string;
   paragraphs: string[];
@@ -188,8 +190,11 @@ export const passageSections: PassageSection[] = [
   }
 ];
 
-export const allParagraphs = passageSections.flatMap(
-  (s, si) => s.paragraphs.map((text, pi) => ({ section: si, index: pi, text }))
-);
+export const allParagraphs = [
+  ...passageSections.flatMap(
+    (s, si) => s.paragraphs.map((text, pi) => ({ section: si, index: pi, text }))
+  ),
+  ...page2Paragraphs.map((text, pi) => ({ section: passageSections.length, index: pi, text })),
+];
 
 export const totalParagraphs = allParagraphs.length;
