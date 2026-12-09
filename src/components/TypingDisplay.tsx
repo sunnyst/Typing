@@ -66,7 +66,10 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
     }, [pinned?.word]);
 
     return (
-      <div className="relative">
+      <div
+        className="relative cursor-text"
+        onClick={(e) => (e.currentTarget.querySelector("textarea") as HTMLTextAreaElement)?.focus()}
+      >
         <div
           aria-hidden
           className="whitespace-pre-wrap break-words rounded-2xl bg-slate-50 border border-slate-200 p-6 font-mono text-lg leading-relaxed tracking-wide min-h-[220px]"
@@ -90,9 +93,13 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
                 }
                 onMouseEnter={(e) => showHover(span.word, e.currentTarget)}
                 onMouseLeave={() => setHover(null)}
-                onClick={(e) => togglePin(span.word, e.currentTarget)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  togglePin(span.word, e.currentTarget);
+                }}
                 onTouchEnd={(e) => {
                   e.preventDefault();
+                  e.stopPropagation();
                   togglePin(span.word, e.currentTarget);
                 }}
               >
@@ -105,7 +112,7 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
         </div>
         <textarea
           ref={ref}
-          className="absolute inset-0 w-full h-full opacity-0 resize-none cursor-text"
+          className="absolute inset-0 w-full h-full opacity-0 resize-none pointer-events-none"
           value={input}
           onChange={(e) => onChange(e.target.value)}
           autoFocus
