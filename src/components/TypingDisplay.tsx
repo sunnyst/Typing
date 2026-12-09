@@ -2,6 +2,8 @@ import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "r
 import { DictionaryTooltip } from "@/components/DictionaryTooltip";
 
 type CharState = "correct" | "incorrect" | "pending";
+type ViewMode = "original" | "chunks" | "structure";
+type SentenceRole = "subject" | "verb" | "object" | "other";
 
 interface TypingDisplayProps {
   chars: string[];
@@ -43,12 +45,14 @@ function buildWordSpans(chars: string[], charStates: CharState[], input: string)
 
 export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>(
   function TypingDisplay({ chars, charStates, input, onChange }, ref) {
+    const [viewMode, setViewMode] = useState<ViewMode>("original");
     const [hover, setHover] = useState<{ word: string; x: number; y: number } | null>(null);
     const [pinned, setPinned] = useState<{ word: string; x: number; y: number } | null>(null);
     const closeTimer = useRef<number | null>(null);
     const tooltip = pinned ?? hover;
 
     const spans = useMemo(() => buildWordSpans(chars, charStates, input), [chars, charStates, input]);
+    const annotations = useMemo(() => annotateSpans(spans), [spans]);
 
     const cancelHoverClose = useCallback(() => {
       if (closeTimer.current !== null) {
@@ -104,11 +108,46 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
         className="relative cursor-text"
         onClick={(e) => (e.currentTarget.querySelector("textarea") as HTMLTextAreaElement)?.focus()}
       >
+        <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label="Reading view">
+          <span className="mr-1 text-xs font-semibold text-slate-500">Reading view</span>
+          {([
+            ["original", "Original"],
+            ["chunks", "Meaning chunks /"],
+            ["structure", "Sentence structure"],
+          ] as [ViewMode, string][]).map(([mode, label]) => (
+            <button
+              key={mode}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setViewMode(mode);
+              }}
+              className={"rounded-lg border px-3 py-1.5 text-xs font-semibold transition " +
+                (viewMode === mode ? "border-amber-300 bg-amber-50 text-amber-800" : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50")}
+            >
+              {label}
+            </button>
+          ))}
+          {viewMode === "structure" && (
+            <span className="w-full text-xs text-slate-400">Automatic estimate — colors may not be correct for every sentence.</span>
+          )}
+        </div>
+        {viewMode === "structure" && (
+          <div className="mb-3 flex flex-wrap gap-2 text-xs">
+            <RoleLegend label="Subject (S)" cls="bg-blue-100 text-blue-800" />
+            <RoleLegend label="Verb (V)" cls="bg-emerald-100 text-emerald-800" />
+            <RoleLegend label="Object (O)" cls="bg-amber-100 text-amber-800" />
+            <RoleLegend label="Other" cls="bg-violet-100 text-violet-800" />
+          </div>
+        )}
         <div
           aria-hidden
-          className="whitespace-pre-wrap break-words rounded-2xl bg-slate-50 border border-slate-200 p-6 font-mono text-lg leading-relaxed tracking-wide min-h-[220px]"
+          className="whitespace-pre-wrap break-words rounded-2xl bg-slate-50 border border-slate-200 p-6 font-mono text-lg leading-[2.4] tracking-wide min-h-[220px]"
         >
           {spans.map((span, i) => {
+            if (viewMode === "chunks" && span.word && annotations.slashBefore.has(i)) {
+              // Slash separators are inserted before likely phrase boundaries.
+            }
             if (!span.word) {
               return (
                 <span key={i}>
@@ -118,13 +157,20 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
                 </span>
               );
             }
+            const role = annotations.roles.get(i) ?? "other";
+            const roleClass = role === "subject" ? "bg-blue-100" : role === "verb" ? "bg-emerald-100" : role === "object" ? "bg-amber-100" : "bg-violet-50";
             return (
-              <span
-                key={i}
+              <span key={i}>
+                {viewMode === "chunks" && annotations.slashBefore.has(i) && (
+                  <span className="select-none text-amber-600 font-bold"> / </span>
+                )}
+                <span
                 data-dictionary-word
                 className={
                   "cursor-pointer rounded transition-colors " +
-                  (pinned?.word === span.word ? "bg-amber-100" : "hover:bg-amber-50")
+                  (viewMode === "structure"
+                    ? roleClass + " px-0.5 " + (pinned?.word === span.word ? "ring-1 ring-amber-400" : "hover:ring-1 hover:ring-amber-300")
+                    : (pinned?.word === span.word ? "bg-amber-100" : "hover:bg-amber-50"))
                 }
                 onMouseEnter={(e) => showHover(span.word, e.currentTarget)}
                 onMouseLeave={scheduleHoverClose}
@@ -141,6 +187,7 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
                 {span.chars.map((c, j) => (
                   <CharSpan key={j} ch={c.ch} state={c.state} isCursor={c.isCursor} />
                 ))}
+                </span>
               </span>
             );
           })}
@@ -168,6 +215,53 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
     );
   }
 );
+
+function RoleLegend({ label, cls }: { label: string; cls: string }) {
+  return <span className={"rounded-md px-2 py-1 font-semibold " + cls}>{label}</span>;
+}
+
+function annotateSpans(spans: WordSpanInfo[]): { roles: Map<number, SentenceRole>; slashBefore: Set<number> } {
+  const roles = new Map<number, SentenceRole>();
+  const slashBefore = new Set<number>();
+  const tokens: { index: number; word: string; raw: string }[] = [];
+  spans.forEach((span, index) => {
+    if (span.word) tokens.push({ index, word: span.word.toLowerCase(), raw: span.chars.map((c) => c.ch).join("") });
+  });
+
+  const verbWords = new Set(("am is are was were be been being have has had do does did can could will would shall should may might must get gets got make makes made take takes took give gives gave go goes went come comes came see sees saw know knows knew think thinks thought say says said tell tells told feel feels felt find finds found look looks looked seem seems become became begin begins began start starts started stop stops stopped live lives lived die dies died love loves liked like want wants need needs work works worked use uses used keep keeps kept leave leaves left put puts read write wrote walk walks walked talk talks talked ask asks asked answer answers answered learn learns learned teach teaches taught study studies studied sit sits sat stand stands stood listen listens listened watch watches watched hear hears heard bring brings brought buy buys bought call calls called try tries tried move moves moved turn turns turned open opens opened close closes closed help helps helped play plays played speak speaks spoke explain explains explained happen happens happened matter matters mean means meant remain remains feel feels felt).split(" "));
+  const prepositions = new Set(("in on at with for from by after before during through over under into onto around about against between among without within").split(" "));
+  const conjunctions = new Set(("and but or because although when while if since as who which that").split(" "));
+
+  let sentence: typeof tokens = [];
+  const processSentence = () => {
+    if (!sentence.length) return;
+    let verbPos = sentence.findIndex((t, i) => i > 0 && (verbWords.has(t.word) || /(?:ed|ing)$/.test(t.word)));
+    if (verbPos < 0 && sentence.length > 1 && verbWords.has(sentence[0].word)) verbPos = 0;
+    if (verbPos < 0) {
+      sentence.forEach((t) => roles.set(t.index, "other"));
+      sentence = [];
+      return;
+    }
+    sentence.forEach((t, i) => {
+      if (i < verbPos) roles.set(t.index, "subject");
+      else if (i === verbPos || (i > verbPos && i <= verbPos + 1 && ["not", "to"].includes(t.word))) roles.set(t.index, "verb");
+      else if (i > verbPos && !prepositions.has(t.word) && !conjunctions.has(t.word)) roles.set(t.index, "object");
+      else roles.set(t.index, "other");
+    });
+    sentence = [];
+  };
+
+  tokens.forEach((token, i) => {
+    if (i > 0) {
+      const previous = tokens[i - 1];
+      if (/[;,]$/.test(previous.raw) || prepositions.has(token.word) || conjunctions.has(token.word)) slashBefore.add(token.index);
+    }
+    sentence.push(token);
+    if (/[.!?]["')\]]*$/.test(token.raw)) processSentence();
+  });
+  processSentence();
+  return { roles, slashBefore };
+}
 
 function CharSpan({ ch, state, isCursor }: { ch: string; state: CharState; isCursor: boolean }) {
   let cls = "text-slate-800";
