@@ -93,6 +93,7 @@ export function DictionaryTooltip({ word, x, y, onMouseEnter, onMouseLeave }: Di
 
   return (
     <div
+      data-dictionary-tooltip
       className="fixed z-50 w-72 max-h-[60vh] overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white shadow-lg p-4 text-sm pointer-events-auto"
       style={{ left, top, maxHeight }}
       onMouseEnter={onMouseEnter}
