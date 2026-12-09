@@ -1,0 +1,115 @@
+import { useEffect, useRef, useState } from "react";
+import { BookOpen } from "lucide-react";
+
+interface Meaning {
+  partOfSpeech: string;
+  definitions: { definition: string; example?: string }[];
+}
+
+interface Entry {
+  word: string;
+  phonetic?: string;
+  meanings: Meaning[];
+}
+
+interface DictionaryTooltipProps {
+  word: string;
+  x: number;
+  y: number;
+}
+
+export function DictionaryTooltip({ word, x, y }: DictionaryTooltipProps) {
+  const [entry, setEntry] = useState<Entry | null>(null);
+  const [state, setState] = useState<"loading" | "ok" | "missing">("loading");
+  const cache = useRef<Map<string, { state: "ok" | "missing"; entry: Entry | null }>>(new Map());
+
+  useEffect(() => {
+    let cancelled = false;
+    setEntry(null);
+    if (!word) {
+      setState("missing");
+      return;
+    }
+    const cached = cache.current.get(word);
+    if (cached) {
+      setState(cached.state);
+      setEntry(cached.entry);
+      return;
+    }
+    const timer = window.setTimeout(async () => {
+      try {
+        const res = await fetch(
+          "https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(word)
+        );
+        if (cancelled) return;
+        if (!res.ok) {
+          cache.current.set(word, { state: "missing", entry: null });
+          setState("missing");
+          return;
+        }
+        const data = await res.json();
+        if (cancelled) return;
+        if (!Array.isArray(data) || !data[0]) {
+          cache.current.set(word, { state: "missing", entry: null });
+          setState("missing");
+          return;
+        }
+        const raw = data[0];
+        const parsed: Entry = {
+          word: raw.word,
+          phonetic: raw.phonetic || raw.phonetics?.find((p: { text?: string }) => p.text)?.text,
+          meanings: (raw.meanings ?? []).map((m: { partOfSpeech: string; definitions: { definition: string; example?: string }[] }) => ({
+            partOfSpeech: m.partOfSpeech,
+            definitions: m.definitions ?? [],
+          })),
+        };
+        cache.current.set(word, { state: "ok", entry: parsed });
+        setEntry(parsed);
+        setState("ok");
+      } catch {
+        if (!cancelled) setState("missing");
+      }
+    }, 250);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [word]);
+
+  if (!word) return null;
+
+  const left = Math.min(Math.max(8, x + 14), window.innerWidth - 300);
+  const top = Math.min(y + 18, window.innerHeight - 220);
+
+  return (
+    <div
+      className="fixed z-50 w-72 max-h-60 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-lg p-4 text-sm pointer-events-none"
+      style={{ left, top }}
+      role="tooltip"
+    >
+      <div className="flex items-center gap-2">
+        <BookOpen size={14} className="text-amber-500 flex-none" />
+        <span className="font-bold text-slate-900">{word}</span>
+        {entry?.phonetic && <span className="text-slate-400 text-xs">{entry.phonetic}</span>}
+      </div>
+      {state === "loading" && <p className="mt-2 text-slate-400">Looking up…</p>}
+      {state === "missing" && <p className="mt-2 text-slate-400">No definition found.</p>}
+      {state === "ok" && entry && (
+        <div className="mt-2 space-y-2">
+          {entry.meanings.slice(0, 2).map((m, i) => (
+            <div key={i}>
+              <div className="text-xs italic text-amber-600">{m.partOfSpeech}</div>
+              <ul className="mt-0.5 space-y-1">
+                {m.definitions.slice(0, 2).map((d, j) => (
+                  <li key={j} className="text-slate-700 leading-snug">
+                    {d.definition}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
