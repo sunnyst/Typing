@@ -16,14 +16,14 @@ export function ParagraphPicker({ current, onSelect, completed }: ParagraphPicke
   });
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5">
-      <h2 className="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-3">
+    <div className="border border-[#d5d1c8] bg-transparent p-5">
+      <h2 className="mb-3 font-mono text-[10px] font-semibold uppercase tracking-[0.15em] text-[#77736b]">
         Passage - {totalParagraphs} paragraphs
       </h2>
       <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
         {groups.map((g) => (
           <div key={g.title}>
-            <div className="text-sm font-semibold text-slate-700 mb-1.5">{g.title}</div>
+            <div className="mb-1.5 text-xs font-bold uppercase tracking-wide text-[#111]">{g.title}</div>
             <div className="flex flex-wrap gap-1.5">
               {Array.from({ length: g.count }, (_, i) => {
                 const idx = g.start + i;
@@ -35,7 +35,7 @@ export function ParagraphPicker({ current, onSelect, completed }: ParagraphPicke
                 return (
                   <div key={idx} className="contents">
                   {isSubheading && (
-                    <div key={idx + "-heading"} className="w-full basis-full pt-2 pb-0.5 text-xs font-bold tracking-wide text-amber-700">
+                    <div key={idx + "-heading"} className="w-full basis-full border-t border-[#d5d1c8] pt-3 pb-1 text-[10px] font-bold uppercase tracking-wide text-[#68665f]">
                       {paragraphText}
                     </div>
                   )}
@@ -44,12 +44,12 @@ export function ParagraphPicker({ current, onSelect, completed }: ParagraphPicke
                     onClick={() => onSelect(idx)}
                     title={done ? done.wpm + " WPM / " + done.accuracy + "%" : undefined}
                     className={
-                      "w-9 h-9 rounded-lg text-xs font-semibold transition-colors " +
+                      "h-8 min-w-8 border px-2 text-[11px] font-mono transition-colors " +
                       (active
-                        ? "bg-amber-500 text-white shadow"
+                        ? "border-[#111] bg-[#111] text-[#F3F1EC]"
                         : done
-                          ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
-                          : "bg-slate-100 text-slate-500 hover:bg-slate-200")
+                          ? "border-[#8c9a89] bg-[#e2e8df] text-[#405340] hover:bg-[#d3dfd0]"
+                          : "border-[#d5d1c8] bg-transparent text-[#68665f] hover:border-[#111] hover:text-[#111]")
                     }
                   >
                     {idx + 1}
