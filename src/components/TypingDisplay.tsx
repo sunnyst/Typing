@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useRef, useState } from "react";
+import { forwardRef, useCallback, useMemo, useState } from "react";
 import { DictionaryTooltip } from "@/components/DictionaryTooltip";
 
 type CharState = "correct" | "incorrect" | "pending";
@@ -10,102 +10,95 @@ interface TypingDisplayProps {
   onChange: (value: string) => void;
 }
 
-function findWordAt(container: HTMLElement, clientX: number, clientY: number): string | null {
-  const textNodes: Text[] = [];
-  const walk = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
-  let n = walk.nextNode();
-  while (n) {
-    textNodes.push(n as Text);
-    n = walk.nextNode();
-  }
-  for (const node of textNodes) {
-    const rect = node.parentElement?.getBoundingClientRect();
-    if (!rect) continue;
-    if (clientY < rect.top || clientY > rect.bottom) continue;
-    const text = node.textContent ?? "";
-    let idx = -1;
-    for (let i = 0; i < text.length; i++) {
-      const r = document.createRange();
-      r.setStart(node, i);
-      r.setEnd(node, i + 1);
-      const cr = r.getBoundingClientRect();
-      if (clientX >= cr.left && clientX <= cr.right) {
-        idx = i;
-        break;
-      }
+interface WordSpanInfo {
+  chars: { ch: string; state: CharState; isCursor: boolean }[];
+  word: string;
+}
+
+function buildWordSpans(chars: string[], charStates: CharState[], input: string): WordSpanInfo[] {
+  const spans: WordSpanInfo[] = [];
+  let current: { ch: string; state: CharState; isCursor: boolean }[] = [];
+  let letters: string[] = [];
+  const flush = () => {
+    if (!current.length) return;
+    const word = letters.join("").replace(/['.]+$/, "");
+    spans.push({ chars: current, word: /^[A-Za-z]{2,}$/.test(word) ? word.toLowerCase() : "" });
+    current = [];
+    letters = [];
+  };
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    const item = { ch, state: charStates[i], isCursor: i === input.length };
+    if (ch === " " || ch === "\n") {
+      flush();
+      spans.push({ chars: [item], word: "" });
+    } else {
+      current.push(item);
+      if (/[A-Za-z']/.test(ch)) letters.push(ch);
     }
-    if (idx === -1) continue;
-    if (!/[A-Za-z]/.test(text[idx])) {
-      if (idx > 0 && /[A-Za-z]/.test(text[idx - 1])) idx -= 1;
-      else continue;
-    }
-    let s = idx;
-    while (s > 0 && /[A-Za-z']/.test(text[s - 1])) s--;
-    let e = idx;
-    while (e < text.length - 1 && /[A-Za-z']/.test(text[e + 1])) e++;
-    let word = text.slice(s, e + 1);
-    word = word.replace(/'+$/, "").replace(/^'+/, "");
-    return /^[A-Za-z]{2,}$/.test(word) ? word.toLowerCase() : null;
   }
-  return null;
+  flush();
+  return spans;
 }
 
 export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>(
   function TypingDisplay({ chars, charStates, input, onChange }, ref) {
-    const [tooltip, setTooltip] = useState<{ word: string; x: number; y: number } | null>(null);
-    const lastTouchAt = useRef(0);
+    const [hover, setHover] = useState<{ word: string; x: number; y: number } | null>(null);
+    const [pinned, setPinned] = useState<{ word: string; x: number; y: number } | null>(null);
+    const tooltip = pinned ?? hover;
 
-    const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-      const word = findWordAt(e.currentTarget, e.clientX, e.clientY);
-      if (word) {
-        setTooltip({ word, x: e.clientX, y: e.clientY });
-      } else {
-        setTooltip(null);
+    const spans = useMemo(() => buildWordSpans(chars, charStates, input), [chars, charStates, input]);
+
+    const showHover = useCallback((word: string, el: HTMLElement) => {
+      if (!word || pinned) return;
+      const r = el.getBoundingClientRect();
+      setHover({ word, x: r.left, y: r.bottom });
+    }, [pinned]);
+
+    const togglePin = useCallback((word: string, el: HTMLElement) => {
+      if (!word) return;
+      if (pinned?.word === word) {
+        setPinned(null);
+        return;
       }
-    }, []);
-
-    const handleMouseLeave = useCallback(() => setTooltip(null), []);
-
-    const handleTouchEnd = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
-      lastTouchAt.current = Date.now();
-      const touch = e.changedTouches[0];
-      if (!touch) return;
-      const word = findWordAt(e.currentTarget, touch.clientX, touch.clientY);
-      if (word && tooltip?.word === word) {
-        setTooltip(null);
-      } else if (word) {
-        setTooltip({ word, x: touch.clientX, y: touch.clientY });
-      } else {
-        setTooltip(null);
-      }
-    }, [tooltip?.word]);
+      const r = el.getBoundingClientRect();
+      setPinned({ word, x: r.left, y: r.bottom });
+    }, [pinned?.word]);
 
     return (
-      <div
-        className="relative select-none"
-        onClick={(e) => (e.currentTarget.querySelector("textarea") as HTMLTextAreaElement)?.focus()}
-        onClickCapture={(e) => {
-          if (Date.now() - lastTouchAt.current < 700) return;
-          const word = findWordAt(e.currentTarget, e.clientX, e.clientY);
-          if (word) setTooltip({ word, x: e.clientX, y: e.clientY });
-        }}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
-        onTouchEnd={handleTouchEnd}
-      >
+      <div className="relative">
         <div
           aria-hidden
-          className="pointer-events-none whitespace-pre-wrap break-words rounded-2xl bg-slate-50 border border-slate-200 p-6 font-mono text-lg leading-relaxed tracking-wide min-h-[220px]"
+          className="whitespace-pre-wrap break-words rounded-2xl bg-slate-50 border border-slate-200 p-6 font-mono text-lg leading-relaxed tracking-wide min-h-[220px]"
         >
-          {chars.map((ch, i) => {
-            const state = charStates[i];
-            let cls = "text-slate-800";
-            if (state === "correct") cls = "text-emerald-600";
-            else if (state === "incorrect") cls = "text-rose-500 bg-rose-100 rounded";
-            const isCursor = i === input.length;
+          {spans.map((span, i) => {
+            if (!span.word) {
+              return (
+                <span key={i}>
+                  {span.chars.map((c, j) => (
+                    <CharSpan key={j} ch={c.ch} state={c.state} isCursor={c.isCursor} />
+                  ))}
+                </span>
+              );
+            }
             return (
-              <span key={i} className={cls + (isCursor ? " border-b-2 border-amber-500" : "")}>
-                {ch}
+              <span
+                key={i}
+                className={
+                  "cursor-pointer rounded transition-colors " +
+                  (pinned?.word === span.word ? "bg-amber-100" : "hover:bg-amber-50")
+                }
+                onMouseEnter={(e) => showHover(span.word, e.currentTarget)}
+                onMouseLeave={() => setHover(null)}
+                onClick={(e) => togglePin(span.word, e.currentTarget)}
+                onTouchEnd={(e) => {
+                  e.preventDefault();
+                  togglePin(span.word, e.currentTarget);
+                }}
+              >
+                {span.chars.map((c, j) => (
+                  <CharSpan key={j} ch={c.ch} state={c.state} isCursor={c.isCursor} />
+                ))}
               </span>
             );
           })}
@@ -120,8 +113,23 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
           autoCapitalize="off"
           autoCorrect="off"
         />
-        {tooltip && <DictionaryTooltip word={tooltip.word} x={tooltip.x} y={tooltip.y} />}
+        {tooltip && (
+          <DictionaryTooltip
+            word={tooltip.word}
+            x={tooltip.x}
+            y={tooltip.y}
+          />
+        )}
       </div>
     );
   }
 );
+
+function CharSpan({ ch, state, isCursor }: { ch: string; state: CharState; isCursor: boolean }) {
+  let cls = "text-slate-800";
+  if (state === "correct") cls = "text-emerald-600";
+  else if (state === "incorrect") cls = "text-rose-500 bg-rose-100 rounded";
+  return (
+    <span className={cls + (isCursor ? " border-b-2 border-amber-500" : "")}>{ch}</span>
+  );
+}

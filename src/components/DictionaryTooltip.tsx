@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { BookOpen } from "lucide-react";
 
 interface Meaning {
@@ -12,6 +12,8 @@ interface Entry {
   meanings: Meaning[];
 }
 
+const cache = new Map<string, { state: "ok" | "missing"; entry: Entry | null }>();
+
 interface DictionaryTooltipProps {
   word: string;
   x: number;
@@ -21,7 +23,6 @@ interface DictionaryTooltipProps {
 export function DictionaryTooltip({ word, x, y }: DictionaryTooltipProps) {
   const [entry, setEntry] = useState<Entry | null>(null);
   const [state, setState] = useState<"loading" | "ok" | "missing">("loading");
-  const cache = useRef<Map<string, { state: "ok" | "missing"; entry: Entry | null }>>(new Map());
 
   useEffect(() => {
     let cancelled = false;
@@ -30,7 +31,7 @@ export function DictionaryTooltip({ word, x, y }: DictionaryTooltipProps) {
       setState("missing");
       return;
     }
-    const cached = cache.current.get(word);
+    const cached = cache.get(word);
     if (cached) {
       setState(cached.state);
       setEntry(cached.entry);
@@ -43,14 +44,14 @@ export function DictionaryTooltip({ word, x, y }: DictionaryTooltipProps) {
         );
         if (cancelled) return;
         if (!res.ok) {
-          cache.current.set(word, { state: "missing", entry: null });
+          cache.set(word, { state: "missing", entry: null });
           setState("missing");
           return;
         }
         const data = await res.json();
         if (cancelled) return;
         if (!Array.isArray(data) || !data[0]) {
-          cache.current.set(word, { state: "missing", entry: null });
+          cache.set(word, { state: "missing", entry: null });
           setState("missing");
           return;
         }
@@ -63,7 +64,7 @@ export function DictionaryTooltip({ word, x, y }: DictionaryTooltipProps) {
             definitions: m.definitions ?? [],
           })),
         };
-        cache.current.set(word, { state: "ok", entry: parsed });
+        cache.set(word, { state: "ok", entry: parsed });
         setEntry(parsed);
         setState("ok");
       } catch {
