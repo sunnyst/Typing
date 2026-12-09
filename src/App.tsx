@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Keyboard, Timer, AlertCircle } from "lucide-react";
-import { allParagraphs } from "@/data/passage";
+import { ArrowRight, BookOpen, RotateCcw, Timer, Keyboard, Activity } from "lucide-react";
+import { allParagraphs, passageSections } from "@/data/passage";
 import { useTypingSession } from "@/hooks/useTypingSession";
 import { TypingDisplay } from "@/components/TypingDisplay";
 import { ResultPanel } from "@/components/ResultPanel";
@@ -10,10 +10,7 @@ import { AudioPlayer } from "@/components/AudioPlayer";
 import { NotebookPanel, NotebookPage } from "@/components/NotebookPanel";
 import { saveRecord } from "@/lib/records";
 
-interface CompletedRecord {
-  wpm: number;
-  accuracy: number;
-}
+interface CompletedRecord { wpm: number; accuracy: number; }
 
 export default function App() {
   const [activePage, setActivePage] = useState<"practice" | "notebook">("practice");
@@ -21,14 +18,10 @@ export default function App() {
   const target = useMemo(() => allParagraphs[paragraphIndex].text, [paragraphIndex]);
   const [completed, setCompleted] = useState<Map<number, CompletedRecord>>(new Map());
   const [saveError, setSaveError] = useState(false);
-
   const session = useTypingSession(target);
   const { stats, finished, inputRef } = session;
-
-  const goTo = useCallback((index: number) => {
-    setParagraphIndex(Math.max(0, Math.min(allParagraphs.length - 1, index)));
-  }, []);
-
+  const section = passageSections[allParagraphs[paragraphIndex]?.section ?? 0];
+  const goTo = useCallback((index: number) => setParagraphIndex(Math.max(0, Math.min(allParagraphs.length - 1, index))), []);
   const retry = useCallback(() => {
     session.reset();
     requestAnimationFrame(() => inputRef.current?.focus());
@@ -38,102 +31,84 @@ export default function App() {
     if (!finished || !stats) return;
     let cancelled = false;
     (async () => {
-      const ok = await saveRecord({
-        paragraph_index: paragraphIndex,
-        wpm: stats.wpm,
-        accuracy: stats.accuracy,
-        errors: stats.errors,
-        duration_seconds: stats.durationSeconds,
-      });
+      const ok = await saveRecord({ paragraph_index: paragraphIndex, wpm: stats.wpm, accuracy: stats.accuracy, errors: stats.errors, duration_seconds: stats.durationSeconds });
       if (cancelled) return;
       setSaveError(!ok);
       if (ok) {
-        setCompleted((prev) => {
-          const next = new Map(prev);
-          next.set(paragraphIndex, { wpm: stats.wpm, accuracy: stats.accuracy });
-          return next;
-        });
+        setCompleted((prev) => { const next = new Map(prev); next.set(paragraphIndex, { wpm: stats.wpm, accuracy: stats.accuracy }); return next; });
         window.dispatchEvent(new Event("typing-result-saved"));
       }
     })();
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, [finished, stats, paragraphIndex]);
 
-  useEffect(() => {
-    inputRef.current?.focus();
-  }, [paragraphIndex, inputRef]);
-
+  useEffect(() => { inputRef.current?.focus(); }, [paragraphIndex, inputRef]);
   const minutes = Math.floor(session.elapsed / 60);
   const seconds = Math.floor(session.elapsed % 60);
+  const errors = session.stats ? session.stats.errors : session.charStates.filter((s) => s === "incorrect").length;
 
   return (
-    <div className="min-h-screen bg-slate-100">
-      <header className="bg-white border-b border-slate-200">
-        <div className="max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500 flex items-center justify-center">
-              <Keyboard className="text-white" size={22} />
-            </div>
-            <div>
-              <h1 className="text-lg font-bold text-slate-900 leading-tight">Tuesdays with Morrie</h1>
-              <p className="text-xs text-slate-400">English typing practice - ESL Bits</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3 text-sm font-semibold text-slate-600">
-            <button onClick={() => setActivePage("practice")} className={`rounded-lg px-3 py-2 transition ${activePage === "practice" ? "bg-amber-50 text-amber-700" : "text-slate-500 hover:bg-slate-100"}`}>Typing practice</button>
-            <button onClick={() => setActivePage("notebook")} className={`rounded-lg px-3 py-2 transition ${activePage === "notebook" ? "bg-amber-50 text-amber-700" : "text-slate-500 hover:bg-slate-100"}`}>Vocabulary notebook</button>
-            <span className="flex items-center gap-1.5">
-              <Timer size={16} className="text-amber-500" />
-              {minutes}:{seconds.toString().padStart(2, "0")}
-            </span>
-            <span className="hidden sm:flex items-center gap-1.5">
-              <AlertCircle size={16} className="text-rose-400" />
-              {session.stats ? session.stats.errors : countErrorsSoFar(session)}
-            </span>
+    <div className="editorial-app min-h-screen">
+      <header className="editorial-topbar">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-5 py-4 sm:px-8">
+          <button onClick={() => setActivePage("practice")} className="flex items-center gap-3 text-left" aria-label="Go to typing practice">
+            <span className="flex h-9 w-9 items-center justify-center border border-[#111]"><Keyboard size={17} strokeWidth={1.7} /></span>
+            <span><span className="block text-[11px] font-bold uppercase tracking-[0.2em]">Daily practice</span><span className="mt-0.5 block text-xs text-[#68665f]">Tuesdays with Morrie</span></span>
+          </button>
+          <div className="flex items-center gap-3 sm:gap-6">
+            <button onClick={() => setActivePage(activePage === "practice" ? "notebook" : "practice")} className="editorial-nav-link">
+              <BookOpen size={14} /> <span>{activePage === "practice" ? "Vocabulary notebook" : "Typing practice"}</span>
+            </button>
+            {activePage === "practice" && <div className="hidden items-center gap-2 border-l border-[#d1cec6] pl-4 text-xs tabular-nums text-[#68665f] sm:flex"><Timer size={14} />{minutes}:{seconds.toString().padStart(2, "0")}</div>}
           </div>
         </div>
       </header>
 
-      {activePage === "notebook" ? (
-        <NotebookPage onBack={() => setActivePage("practice")} />
-      ) : (
-        <>
-          <div className="max-w-6xl mx-auto px-6 pt-6">
-            <AudioPlayer />
-          </div>
-          <main className="max-w-6xl mx-auto px-6 py-8 grid lg:grid-cols-[1fr_300px] gap-6 items-start">
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-sm font-semibold text-slate-500">Paragraph {paragraphIndex + 1} / {allParagraphs.length}</span>
-                <div className="w-40 h-2 rounded-full bg-slate-200 overflow-hidden">
-                  <div className="h-full bg-amber-500 transition-all duration-150" style={{ width: session.progress + "%" }} />
+      {activePage === "notebook" ? <NotebookPage onBack={() => setActivePage("practice")} /> : (
+        <main className="mx-auto max-w-[1440px] px-4 pb-10 pt-5 sm:px-8 sm:pt-8">
+          <div className="editorial-frame">
+            <div className="editorial-card">
+              <div className="editorial-card-top">
+                <div className="editorial-vertical editorial-vertical-left">{section?.title?.toUpperCase() ?? "READING"}</div>
+                <div className="editorial-index-block">
+                  <div className="editorial-hairline" />
+                  <div className="editorial-kicker">ENGLISH · TYPING STUDY</div>
+                  <div className="editorial-focal-number">{String(paragraphIndex + 1).padStart(2, "0")}</div>
+                  <div className="editorial-subtitle">PARAGRAPH / {allParagraphs.length}</div>
                 </div>
+                <div className="editorial-vertical editorial-vertical-right">{stats ? `${stats.wpm} WPM · ${stats.accuracy}%` : `${errors} ERRORS · ${Math.round(session.progress)}% DONE`}</div>
               </div>
-              <TypingDisplay ref={session.inputRef} chars={session.chars} charStates={session.charStates} input={session.input} onChange={session.handleChange} />
-              {!finished && !session.isError && session.input.length === 0 && (
-                <p className="mt-3 text-sm text-slate-400">Start typing the highlighted text above. Your timer starts on the first keystroke.</p>
-              )}
-              {finished && stats && (
-                <ResultPanel stats={stats} onRetry={retry} onNext={() => goTo(paragraphIndex + 1)} isLast={paragraphIndex === allParagraphs.length - 1} />
-              )}
-              {saveError && <p className="mt-3 text-sm text-rose-500">Your result could not be saved right now, but you can keep practicing.</p>}
+
+              <div className="editorial-progress-track" aria-label="Paragraph progress"><div style={{ width: session.progress + "%" }} /></div>
+              <section className="editorial-writing-area">
+                <div className="editorial-section-label"><span>01 / TRANSCRIBE</span><span>CLICK A WORD FOR ITS DEFINITION</span></div>
+                <TypingDisplay ref={session.inputRef} chars={session.chars} charStates={session.charStates} input={session.input} onChange={session.handleChange} />
+                {!finished && !session.isError && session.input.length === 0 && <p className="editorial-hint">Begin typing to start the clock. Take your time; accuracy comes first.</p>}
+                {finished && stats && <ResultPanel stats={stats} onRetry={retry} onNext={() => goTo(paragraphIndex + 1)} isLast={paragraphIndex === allParagraphs.length - 1} />}
+                {saveError && <p className="mt-3 text-xs text-[#8c5148]">Your result could not be saved right now, but you can keep practicing.</p>}
+              </section>
+
+              <footer className="editorial-footer">
+                <button onClick={() => goTo(paragraphIndex + 1)} disabled={paragraphIndex === allParagraphs.length - 1} className="editorial-footer-next">
+                  <span className="editorial-footer-label">NEXT PASSAGE</span><span className="editorial-footer-title">Continue reading <ArrowRight size={14} /></span>
+                </button>
+                <div className="editorial-footer-credit"><span>COLLECTION</span><strong>TUESDAYS WITH MORRIE</strong></div>
+                <button onClick={retry} className="editorial-reset" title="Reset paragraph" aria-label="Reset paragraph"><RotateCcw size={14} /><span>RESET</span></button>
+              </footer>
             </div>
-            <aside className="space-y-6 lg:sticky lg:top-8">
+          </div>
+
+          <div className="editorial-support-grid">
+            <section className="editorial-audio"><div className="editorial-mini-heading"><Activity size={13} /> LISTEN & FOLLOW</div><AudioPlayer /></section>
+            <aside className="editorial-sidebar">
               <ParagraphPicker current={paragraphIndex} onSelect={goTo} completed={completed} />
               <RecordsPanel />
               <NotebookPanel />
             </aside>
-          </main>
-        </>
+          </div>
+          <div className="editorial-bottom-note"><span>READ CLOSELY. TYPE MINDFULLY.</span><span>BUILT FOR DAILY PRACTICE</span></div>
+        </main>
       )}
     </div>
   );
-}
-
-function countErrorsSoFar(session: {
-  charStates: ("correct" | "incorrect" | "pending")[];
-}): number {
-  return session.charStates.filter((s) => s === "incorrect").length;
 }
