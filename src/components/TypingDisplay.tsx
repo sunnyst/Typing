@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useMemo, useRef, useState } from "react";
+import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DictionaryTooltip } from "@/components/DictionaryTooltip";
 
 type CharState = "correct" | "incorrect" | "pending";
@@ -65,6 +65,22 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
       }, 180);
     }, [cancelHoverClose]);
 
+    useEffect(() => {
+      const handleOutsideClick = (event: MouseEvent | TouchEvent) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        if (target.closest("[data-dictionary-tooltip]") || target.closest("[data-dictionary-word]")) return;
+        setPinned(null);
+        setHover(null);
+      };
+      document.addEventListener("mousedown", handleOutsideClick);
+      document.addEventListener("touchstart", handleOutsideClick);
+      return () => {
+        document.removeEventListener("mousedown", handleOutsideClick);
+        document.removeEventListener("touchstart", handleOutsideClick);
+      };
+    }, []);
+
     const showHover = useCallback((word: string, el: HTMLElement) => {
       if (!word || pinned) return;
       cancelHoverClose();
@@ -105,6 +121,7 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
             return (
               <span
                 key={i}
+                data-dictionary-word
                 className={
                   "cursor-pointer rounded transition-colors " +
                   (pinned?.word === span.word ? "bg-amber-100" : "hover:bg-amber-50")
