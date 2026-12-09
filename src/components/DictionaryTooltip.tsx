@@ -96,11 +96,37 @@ export function DictionaryTooltip({ word, x, y, onMouseEnter, onMouseLeave }: Di
   const left = Math.min(Math.max(8, x + 14), Math.max(8, window.innerWidth - 300));
   const top = Math.min(y + 18, Math.max(8, window.innerHeight - maxHeight - 8));
 
-  const playPronunciation = () => {
-    if (!entry?.audio) return;
+  const playPronunciation = async () => {
+    if (!entry) return;
     setAudioError(false);
-    const audio = new Audio(entry.audio);
-    audio.play().catch(() => setAudioError(true));
+
+    // Try the dictionary's recorded pronunciation first.
+    if (entry.audio) {
+      try {
+        const audioUrl = new URL(entry.audio, "https://api.dictionaryapi.dev").href;
+        const audio = new Audio(audioUrl);
+        await audio.play();
+        return;
+      } catch {
+        // Some dictionary audio files are unavailable; fall back to browser speech.
+      }
+    }
+
+    // Fallback: use the browser's built-in English text-to-speech.
+    if ("speechSynthesis" in window && "SpeechSynthesisUtterance" in window) {
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(entry.word);
+        utterance.lang = "en-US";
+        utterance.onerror = () => setAudioError(true);
+        window.speechSynthesis.speak(utterance);
+        return;
+      } catch {
+        setAudioError(true);
+        return;
+      }
+    }
+    setAudioError(true);
   };
 
   return (
