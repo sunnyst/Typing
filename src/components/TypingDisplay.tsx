@@ -92,13 +92,15 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
       const indices: number[] = [];
       paper.querySelectorAll<HTMLElement>("[data-span-index]").forEach((el) => {
         try {
-          // Only count words whose actual text range overlaps the drag selection.
-          // intersectsNode() alone also includes neighboring inline elements that merely touch a selection boundary.
+          if (!range.intersectsNode(el)) return;
+          // Exclude a neighboring word when the selection only touches its boundary.
           const wordRange = document.createRange();
           wordRange.selectNodeContents(el);
-          const endsBeforeWord = range.compareBoundaryPoints(Range.END_TO_START, wordRange) <= 0;
-          const startsAfterWord = range.compareBoundaryPoints(Range.START_TO_END, wordRange) >= 0;
-          if (!endsBeforeWord && !startsAfterWord && el.dataset.spanIndex !== undefined) {
+          const startPosition = wordRange.comparePoint(range.startContainer, range.startOffset);
+          const endPosition = wordRange.comparePoint(range.endContainer, range.endOffset);
+          const selectionStartsAfterWord = startPosition === 1;
+          const selectionEndsBeforeWord = endPosition === -1;
+          if (!selectionStartsAfterWord && !selectionEndsBeforeWord && el.dataset.spanIndex !== undefined) {
             indices.push(Number(el.dataset.spanIndex));
           }
         } catch { /* ignore */ }
