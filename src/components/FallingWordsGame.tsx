@@ -23,6 +23,7 @@ const shuffle = (items: string[]) => {
 
 export function FallingWordsGame({ words, onBack }: { words: string[]; onBack: () => void }) {
   const [active, setActive] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [input, setInput] = useState("");
   const [falling, setFalling] = useState<FallingWord[]>([]);
   const [score, setScore] = useState(0);
@@ -45,6 +46,8 @@ export function FallingWordsGame({ words, onBack }: { words: string[]; onBack: (
   const start = useCallback(() => {
     nextId.current = 0;
     nextWordIndex.current = 0;
+    deckRef.current = shuffle(wordsRef.current);
+    setPaused(false);
     setFalling([]);
     setInput("");
     setScore(0);
@@ -57,11 +60,15 @@ export function FallingWordsGame({ words, onBack }: { words: string[]; onBack: (
   }, []);
 
   useEffect(() => {
-    if (!active) return;
+    if (!active || paused) return;
     const spawn = () => {
       const pool = wordsRef.current;
       if (!pool.length) return;
-      const word = pool[nextWordIndex.current % Math.min(pool.length, 100)];
+      if (nextWordIndex.current >= deckRef.current.length) {
+        deckRef.current = shuffle(pool);
+        nextWordIndex.current = 0;
+      }
+      const word = deckRef.current[nextWordIndex.current];
       nextWordIndex.current += 1;
       setFalling((current) => [...current, {
         id: nextId.current++,
@@ -74,6 +81,17 @@ export function FallingWordsGame({ words, onBack }: { words: string[]; onBack: (
     spawn();
     const spawnTimer = window.setInterval(spawn, 1800);
     return () => { window.clearInterval(spawnTimer); };
+  }, [active, paused]);
+
+  useEffect(() => {
+    if (!active) return;
+    const handleSpace = (event: KeyboardEvent) => {
+      if (event.code !== "Space" || event.repeat) return;
+      event.preventDefault();
+      setPaused((value) => !value);
+    };
+    window.addEventListener("keydown", handleSpace);
+    return () => window.removeEventListener("keydown", handleSpace);
   }, [active]);
 
   useEffect(() => {
@@ -138,7 +156,7 @@ export function FallingWordsGame({ words, onBack }: { words: string[]; onBack: (
             <div><span>LIVES</span><strong className="retro-lives">{"♥".repeat(lives)}{"♡".repeat(10 - lives)}</strong></div>
             <button type="button" className="retro-sound" onClick={() => setSoundOn((value) => !value)}><Volume2 size={14} /> SOUND {soundOn ? "ON" : "OFF"}</button>
           </div>
-          <div className="retro-arena" onClick={() => inputRef.current?.focus()}>
+          <div className={`retro-arena${paused ? " is-paused" : ""}`} onClick={() => inputRef.current?.focus()}>
             <div className="retro-scanlines" />
             <div className="retro-arena-label">WORD INCOMING <span>● LIVE</span></div>
             {falling.map((item) => (
@@ -153,6 +171,7 @@ export function FallingWordsGame({ words, onBack }: { words: string[]; onBack: (
                 }}
               >{item.word}</div>
             ))}
+            {paused && active && <div className="retro-pause-overlay"><div>Ⅱ PAUSED</div><p>PRESS SPACE TO RESUME</p></div>}
             {!active && (
               <div className="retro-overlay">
                 <div className="retro-overlay-box">
@@ -171,7 +190,7 @@ export function FallingWordsGame({ words, onBack }: { words: string[]; onBack: (
               <input ref={inputRef} id="falling-word-input" value={input} onChange={(e) => setInput(e.target.value)} disabled={!active} autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder={active ? "type a word, then press ENTER" : "start the game first"} />
               <button type="submit" disabled={!active}>ENTER ↵</button>
             </div>
-            <div className="retro-message">{message}</div>
+            <div className="retro-message">{paused ? "PAUSED — PRESS SPACE TO RESUME" : message} · SPACEBAR TO PAUSE</div>
           </form>
         </section>
         <div className="retro-lower-grid">
@@ -182,7 +201,7 @@ export function FallingWordsGame({ words, onBack }: { words: string[]; onBack: (
           </section>
           <section className="retro-info retro-word-bank">
             <p className="retro-eyebrow">WORD BANK / TOP 10</p>
-            <h2>From your reading</h2>
+            <h2>Everyday English</h2>
             <div>{sortedWords.map((word, i) => <span key={word}><b>{String(i + 1).padStart(2, "0")}</b>{word}</span>)}</div>
             <p className="retro-footnote">A wider mix of useful everyday words and vocabulary from your reading. Words are shuffled so the same few words do not keep repeating.</p>
           </section>
