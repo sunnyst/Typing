@@ -16,12 +16,14 @@ export function FallingWordsGame({ words, onBack }: { words: string[]; onBack: (
   const [message, setMessage] = useState("READY PLAYER ONE");
   const [soundOn, setSoundOn] = useState(false);
   const nextId = useRef(0);
+  const nextWordIndex = useRef(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const wordsRef = useRef(words);
   wordsRef.current = words;
 
   const start = useCallback(() => {
     nextId.current = 0;
+    nextWordIndex.current = 0;
     setFalling([]);
     setInput("");
     setScore(0);
@@ -38,7 +40,8 @@ export function FallingWordsGame({ words, onBack }: { words: string[]; onBack: (
     const spawn = () => {
       const pool = wordsRef.current;
       if (!pool.length) return;
-      const word = pool[Math.floor(Math.random() * Math.min(pool.length, 100))];
+      const word = pool[nextWordIndex.current % Math.min(pool.length, 100)];
+      nextWordIndex.current += 1;
       setFalling((current) => [...current, {
         id: nextId.current++,
         word,
@@ -125,12 +128,9 @@ export function FallingWordsGame({ words, onBack }: { words: string[]; onBack: (
                 className="retro-falling-word"
                 style={{ left: item.left + "%", animationDuration: item.duration + "s" }}
                 onAnimationEnd={() => {
-                  setFalling((current) => {
-                    if (!current.some((word) => word.id === item.id)) return current;
-                    setLives((life) => Math.max(0, life - 1));
-                    setMessage("WORD LOST!");
-                    return current.filter((word) => word.id !== item.id);
-                  });
+                  setFalling((current) => current.filter((word) => word.id !== item.id));
+                  setLives((life) => Math.max(0, life - 1));
+                  setMessage("WORD LOST!");
                 }}
               >{item.word}</div>
             ))}
