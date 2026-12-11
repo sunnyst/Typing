@@ -206,7 +206,7 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
                 }}
               >
                 {span.chars.map((c, j) => (
-                  <CharSpan key={j} ch={c.ch} state={c.state} isCursor={c.isCursor} />
+                  <CharSpan key={j} ch={c.ch} state={c.state} isCursor={c.isCursor} red={marks[i] === "red"} />
                 ))}
                 </span>
               </span>
@@ -250,10 +250,11 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
   }
 );
 
-function CharSpan({ ch, state, isCursor }: { ch: string; state: CharState; isCursor: boolean }) {
+function CharSpan({ ch, state, isCursor, red = false }: { ch: string; state: CharState; isCursor: boolean; red?: boolean }) {
   let cls = "text-[#77736b]";
   if (state === "correct") cls = "text-[#111111]";
   else if (state === "incorrect") cls = "text-[#8c5148] bg-[#ead8d3] rounded-sm";
+  if (red) cls = "text-[#9a5142]";
   return (
     <span className={cls + (isCursor ? " border-b-2 border-[#111111] bg-[#e7e2d8]" : "")}>{ch}</span>
   );
