@@ -12,13 +12,13 @@ interface TypingDisplayProps {
 }
 
 interface WordSpanInfo {
-  chars: { ch: string; state: CharState; isCursor: boolean }[];
+  chars: { ch: string; state: CharState; isCursor: boolean; index: number }[];
   word: string;
 }
 
 function buildWordSpans(chars: string[], charStates: CharState[], input: string): WordSpanInfo[] {
   const spans: WordSpanInfo[] = [];
-  let current: { ch: string; state: CharState; isCursor: boolean }[] = [];
+  let current: { ch: string; state: CharState; isCursor: boolean; index: number }[] = [];
   let letters: string[] = [];
   const flush = () => {
     if (!current.length) return;
@@ -29,7 +29,7 @@ function buildWordSpans(chars: string[], charStates: CharState[], input: string)
   };
   for (let i = 0; i < chars.length; i++) {
     const ch = chars[i];
-    const item = { ch, state: charStates[i], isCursor: i === input.length };
+    const item = { ch, state: charStates[i], isCursor: i === input.length, index: i };
     if (ch === " " || ch === "\n") {
       flush();
       spans.push({ chars: [item], word: "" });
@@ -48,8 +48,8 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
     const [markGroups, setMarkGroups] = useState<Record<number, string>>({});
     const [separators, setSeparators] = useState<Record<number, string>>({});
     const [selectedIndices, setSelectedIndices] = useState<number[]>([]);
-    const passageKey = "typing-passage-marks:" + chars.join("");
-    const markGroupsKey = "typing-passage-mark-groups:" + chars.join("");
+    const passageKey = "typing-passage-marks-v2:" + chars.join("");
+    const markGroupsKey = "typing-passage-mark-groups-v2:" + chars.join("");
     const [loadedMarkKey, setLoadedMarkKey] = useState("");
     const separatorKey = "typing-manual-separators:" + chars.join("");
     const [pinned, setPinned] = useState<{ word: string; x: number; y: number } | null>(null);
@@ -75,8 +75,12 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
     useEffect(() => { try { localStorage.setItem(markGroupsKey, JSON.stringify(markGroups)); } catch { /* storage unavailable */ } }, [markGroupsKey, markGroups]);
     const insertSeparator = useCallback((value: string) => {
       if (!selectedIndices.length) return;
-      const first = Math.min(...selectedIndices);
-      const last = Math.max(...selectedIndices);
+      const selectedSpanIndices = selectedIndices.map((charIndex) =>
+        spans.findIndex((span) => span.chars.some((char) => char.index === charIndex))
+      ).filter((index) => index >= 0);
+      if (!selectedSpanIndices.length) return;
+      const first = Math.min(...selectedSpanIndices);
+      const last = Math.max(...selectedSpanIndices);
       setSeparators((previous) => {
         const next = { ...previous };
         if (value === "()") { next[first] = (next[first] || "") + "("; next[last + 1] = ")" + (next[last + 1] || ""); }
@@ -84,7 +88,7 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
         else next[first] = (value === "/" ? " / " : value) + (next[first] || "");
         return next;
       });
-    }, [selectedIndices]);
+    }, [selectedIndices, spans]);
 
     const captureSelection = useCallback(() => {
       const selection = window.getSelection();
@@ -93,19 +97,10 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
       if (!paper || !paper.contains(selection.anchorNode) || !paper.contains(selection.focusNode)) { setSelectedIndices([]); return; }
       const range = selection.getRangeAt(0);
       const indices: number[] = [];
-      paper.querySelectorAll<HTMLElement>("[data-span-index]").forEach((el) => {
+      paper.querySelectorAll<HTMLElement>("[data-char-index]").forEach((el) => {
         try {
           if (!range.intersectsNode(el)) return;
-          // Exclude a neighboring word when the selection only touches its boundary.
-          const wordRange = document.createRange();
-          wordRange.selectNodeContents(el);
-          const startPosition = wordRange.comparePoint(range.startContainer, range.startOffset);
-          const endPosition = wordRange.comparePoint(range.endContainer, range.endOffset);
-          const selectionStartsAfterWord = startPosition === 1;
-          const selectionEndsBeforeWord = endPosition === -1;
-          if (!selectionStartsAfterWord && !selectionEndsBeforeWord && el.dataset.spanIndex !== undefined) {
-            indices.push(Number(el.dataset.spanIndex));
-          }
+          if (el.dataset.charIndex !== undefined) indices.push(Number(el.dataset.charIndex));
         } catch { /* ignore */ }
       });
       setSelectedIndices([...new Set(indices)]);
@@ -169,47 +164,32 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
           className="paper-typing-lines min-h-[220px] whitespace-pre-wrap break-words border-y border-[#d6d2c9] px-3 py-5 font-mono text-base leading-[2.12] tracking-[0.015em] text-[#111] sm:px-5 sm:py-6 sm:text-lg"
         >
           {spans.map((span, i) => {
-            if (!span.word) {
-              const isUnderlinedSpace = span.chars.some((c) => c.ch === " ") &&
-                marks[i - 1] === "underline" && marks[i + 1] === "underline" &&
-                markGroups[i - 1] !== undefined && markGroups[i - 1] === markGroups[i + 1];
-              return (
-                <span
-                  key={i}
-                  className={isUnderlinedSpace ? "underline decoration-2 underline-offset-4 decoration-[#9a5142]" : ""}
-                >{separators[i] && <span className="select-none font-bold text-[#9a5142]">{separators[i]}</span>}
-                  {span.chars.map((c, j) => (
-                    <CharSpan key={j} ch={c.ch} state={c.state} isCursor={c.isCursor} />
-                  ))}
-                </span>
-              );
-            }
-            return (
-              <span key={i}>{separators[i] && <span className="select-none font-bold text-[#9a5142]">{separators[i]}</span>}
-                <span
-                data-dictionary-word
-                data-span-index={i}
+            const renderChar = (c: WordSpanInfo["chars"][number]) => (
+              <span
+                key={c.index}
+                data-char-index={c.index}
                 className={
-                  "cursor-pointer rounded transition-colors " +
-                  (marks[i] === "highlight" ? "bg-yellow-200 shadow-[inset_0_-0.55em_0_rgba(253,224,71,0.65)] " : "") +
-                  (marks[i] === "underline" ? "underline decoration-2 underline-offset-4 decoration-[#9a5142] " : "") +
-                  (marks[i] === "red" ? "text-[#9a5142] " : "") +
-                  (pinned?.word === span.word ? "bg-amber-100" : "hover:bg-amber-50")
+                  (marks[c.index] === "highlight" ? "bg-yellow-200 shadow-[inset_0_-0.55em_0_rgba(253,224,71,0.65)] " : "") +
+                  (marks[c.index] === "underline" ? "underline decoration-2 underline-offset-4 decoration-[#9a5142] " : "") +
+                  (marks[c.index] === "red" ? "text-[#9a5142] " : "")
                 }
-                onClick={(e) => {
-                  e.stopPropagation();
-                  togglePin(span.word, e.currentTarget);
-                }}
-                onTouchEnd={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  togglePin(span.word, e.currentTarget);
-                }}
               >
-                {span.chars.map((c, j) => (
-                  <CharSpan key={j} ch={c.ch} state={c.state} isCursor={c.isCursor} red={marks[i] === "red"} />
-                ))}
-                </span>
+                <CharSpan ch={c.ch} state={c.state} isCursor={c.isCursor} red={marks[c.index] === "red"} />
+              </span>
+            );
+            return (
+              <span key={i}>
+                {separators[i] && <span className="select-none font-bold text-[#9a5142]">{separators[i]}</span>}
+                {span.word ? (
+                  <span
+                    data-dictionary-word
+                    className={"cursor-pointer rounded transition-colors " + (pinned?.word === span.word ? "bg-amber-100" : "hover:bg-amber-50")}
+                    onClick={(e) => { e.stopPropagation(); togglePin(span.word, e.currentTarget); }}
+                    onTouchEnd={(e) => { e.preventDefault(); e.stopPropagation(); togglePin(span.word, e.currentTarget); }}
+                  >
+                    {span.chars.map(renderChar)}
+                  </span>
+                ) : span.chars.map(renderChar)}
               </span>
             );
           })}
