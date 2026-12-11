@@ -71,16 +71,19 @@ export function FallingWordsGame({ words, onBack }: { words: string[]; onBack: (
       }
       const word = deckRef.current[nextWordIndex.current];
       nextWordIndex.current += 1;
-      setFalling((current) => [...current, {
-        id: nextId.current++,
-        word,
-        left: 3 + Math.random() * 78,
-        duration: 14,
-        top: 0
-      }]);
+      setFalling((current) => {
+        if (current.length >= 5) return current;
+        return [...current, {
+          id: nextId.current++,
+          word,
+          left: 3 + Math.random() * 78,
+          duration: 20,
+          top: 0
+        }];
+      });
     };
     spawn();
-    const spawnTimer = window.setInterval(spawn, 1800);
+    const spawnTimer = window.setInterval(spawn, 3000);
     return () => { window.clearInterval(spawnTimer); };
   }, [active, paused]);
 
