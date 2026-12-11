@@ -173,8 +173,13 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
         >
           {spans.map((span, i) => {
             if (!span.word) {
+              const isUnderlinedSpace = span.chars.some((c) => c.ch === " ") &&
+                marks[i - 1] === "underline" && marks[i + 1] === "underline";
               return (
-                <span key={i}>{separators[i] && <span className="select-none font-bold text-[#9a5142]">{separators[i]}</span>}
+                <span
+                  key={i}
+                  className={isUnderlinedSpace ? "underline decoration-2 underline-offset-4 decoration-[#9a5142]" : ""}
+                >{separators[i] && <span className="select-none font-bold text-[#9a5142]">{separators[i]}</span>}
                   {span.chars.map((c, j) => (
                     <CharSpan key={j} ch={c.ch} state={c.state} isCursor={c.isCursor} />
                   ))}
