@@ -155,3 +155,65 @@ button { -webkit-tap-highlight-color: transparent; }
   .vocab-form-panel { padding: 17px; }
   .vocab-footer { font-size: 7px; }
 }
+
+
+/* Retro falling-words arcade */
+.retro-game { background: #d7d9c5; color: #171d17; font-family: 'DM Mono', monospace; }
+.retro-back { display: inline-flex; align-items: center; gap: 8px; color: #344334; font-size: 10px; letter-spacing: .08em; }
+.retro-tag { color: #66745e; font-size: 9px; letter-spacing: .16em; }
+.retro-cabinet { overflow: hidden; border: 4px solid #252c24; background: #e9ebd9; box-shadow: 8px 8px 0 #9ba58d; }
+.retro-header { display: grid; grid-template-columns: 78px minmax(0,1fr) auto; align-items: center; gap: 18px; padding: 22px clamp(15px,3vw,32px); background: #b7c5a5; border-bottom: 3px solid #252c24; }
+.retro-pixel { display: flex; align-items: center; justify-content: center; min-height: 65px; border: 3px solid #252c24; background: #252c24; color: #d9e7bc; text-align: center; font-size: 18px; font-weight: 700; line-height: 1.05; letter-spacing: -.08em; }
+.retro-eyebrow { color: #4b6044; font-size: 9px; letter-spacing: .18em; }
+.retro-title { margin-top: 5px; font-size: clamp(22px,4.2vw,42px); font-weight: 700; letter-spacing: -.08em; line-height: 1; }
+.retro-subtitle { margin-top: 8px; color: #4b6044; font-size: 10px; line-height: 1.6; }
+.retro-highscore { display: flex; flex-direction: column; align-items: end; gap: 5px; }
+.retro-highscore span, .retro-stats span { color: #4b6044; font-size: 8px; letter-spacing: .13em; }
+.retro-highscore strong { font-size: 17px; }
+.retro-stats { display: flex; align-items: center; gap: clamp(12px,4vw,36px); padding: 13px clamp(15px,3vw,32px); border-bottom: 3px solid #252c24; }
+.retro-stats > div { display: flex; flex-direction: column; gap: 4px; }
+.retro-stats strong { font-size: 15px; }
+.retro-lives { color: #9c3d35; letter-spacing: .08em; }
+.retro-sound { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 9px; letter-spacing: .1em; }
+.retro-arena { position: relative; height: clamp(300px,48vw,480px); overflow: hidden; background: #111a14; color: #c9ef9a; isolation: isolate; cursor: text; }
+.retro-scanlines { position: absolute; z-index: 1; inset: 0; pointer-events: none; background: repeating-linear-gradient(to bottom, transparent 0, transparent 3px, rgba(174,227,136,.055) 4px); }
+.retro-arena-label { position: absolute; z-index: 2; top: 14px; left: 16px; right: 16px; display: flex; justify-content: space-between; color: #698c5c; font-size: 8px; letter-spacing: .15em; }
+.retro-arena-label span { color: #a4d77d; }
+.retro-falling-word { position: absolute; z-index: 2; top: -35px; padding: 5px 8px; border: 1px solid #8bbd6d; background: rgba(31,53,30,.94); color: #d6f7a8; font-size: clamp(12px,1.8vw,16px); letter-spacing: .02em; text-shadow: 0 0 9px rgba(181,255,124,.35); white-space: nowrap; animation-name: retroFall; animation-timing-function: linear; animation-fill-mode: forwards; }
+@keyframes retroFall { from { transform: translateY(0); } to { transform: translateY(calc(clamp(300px,48vw,480px) + 60px)); } }
+.retro-floor { position: absolute; z-index: 2; right: 0; bottom: 0; left: 0; height: 3px; background: #a5d77c; box-shadow: 0 0 15px #8ccf66; }
+.retro-overlay { position: absolute; z-index: 4; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(10,17,12,.76); }
+.retro-overlay-box { width: min(100%,390px); padding: 26px 20px; border: 2px solid #9ed57b; background: #152119; text-align: center; box-shadow: 0 0 0 5px rgba(158,213,123,.1); }
+.retro-blink { color: #d5f8a9; font-size: 18px; animation: retroBlink 1s steps(2,end) infinite; }
+@keyframes retroBlink { 50% { opacity: .35; } }
+.retro-overlay-box p { margin: 15px 0 20px; color: #8ca980; font-size: 9px; line-height: 1.8; letter-spacing: .08em; }
+.retro-start { padding: 12px 18px; border: 2px solid #c6efa0; background: #c6efa0; color: #172117; font-size: 10px; font-weight: 700; letter-spacing: .12em; }
+.retro-start:hover { background: #e4ffc9; }
+.retro-console { padding: 19px clamp(15px,3vw,32px) 18px; border-top: 3px solid #252c24; background: #d1ddc0; }
+.retro-console label { display: block; margin-bottom: 9px; color: #4b6044; font-size: 9px; letter-spacing: .14em; }
+.retro-input-row { display: flex; align-items: center; gap: 10px; border: 2px solid #252c24; background: #f0f3e5; padding: 5px; }
+.retro-prompt { padding-left: 7px; color: #57774a; font-weight: 700; }
+.retro-input-row input { width: 100%; min-width: 0; border: 0; outline: none; background: transparent; padding: 9px 0; color: #182318; font-size: 13px; }
+.retro-input-row input::placeholder { color: #87927d; font-size: 10px; }
+.retro-input-row button { flex-shrink: 0; padding: 11px 14px; background: #252c24; color: #e2edcf; font-size: 9px; letter-spacing: .08em; }
+.retro-input-row button:disabled { opacity: .4; }
+.retro-message { min-height: 14px; margin-top: 9px; color: #526d47; font-size: 9px; letter-spacing: .13em; }
+.retro-lower-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+.retro-info { padding: 21px; border: 2px solid #596a50; background: rgba(242,245,226,.6); }
+.retro-info h2 { margin: 9px 0; font-size: 18px; letter-spacing: -.05em; }
+.retro-info > p:last-child { color: #5f6c56; font-family: 'DM Sans', sans-serif; font-size: 12px; line-height: 1.8; }
+.retro-word-bank > div { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 15px; margin-top: 13px; }
+.retro-word-bank > div span { display: flex; gap: 9px; align-items: center; font-size: 11px; }
+.retro-word-bank b { color: #7b8b6d; font-size: 8px; }
+.retro-word-bank .retro-footnote { margin-top: 14px; font-size: 10px; }
+@media (max-width: 600px) {
+  .retro-header { grid-template-columns: 54px minmax(0,1fr); gap: 12px; }
+  .retro-pixel { min-height: 54px; font-size: 15px; }
+  .retro-highscore { grid-column: 2; flex-direction: row; align-items: center; justify-content: space-between; }
+  .retro-stats { gap: 15px; }
+  .retro-stats span { font-size: 7px; }
+  .retro-stats strong { font-size: 12px; }
+  .retro-sound { font-size: 8px; }
+  .retro-lower-grid { grid-template-columns: 1fr; }
+  .retro-input-row button { padding: 11px 9px; }
+}
