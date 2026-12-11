@@ -49,17 +49,7 @@ export function FallingWordsGame({ words, onBack }: { words: string[]; onBack: (
     };
     spawn();
     const spawnTimer = window.setInterval(spawn, Math.max(850, 2100 - level * 100));
-    const missTimer = window.setInterval(() => {
-      setFalling((current) => {
-        const missed = current.filter((item) => item.top >= 100);
-        if (missed.length) {
-          setLives((life) => Math.max(0, life - missed.length));
-          setMessage("WORD LOST!");
-        }
-        return current.filter((item) => item.top < 100);
-      });
-    }, 250);
-    return () => { window.clearInterval(spawnTimer); window.clearInterval(missTimer); };
+    return () => { window.clearInterval(spawnTimer); };
   }, [active, level]);
 
   useEffect(() => {
@@ -134,7 +124,14 @@ export function FallingWordsGame({ words, onBack }: { words: string[]; onBack: (
                 key={item.id}
                 className="retro-falling-word"
                 style={{ left: item.left + "%", animationDuration: item.duration + "s" }}
-                onAnimationEnd={() => setFalling((current) => current.filter((word) => word.id !== item.id))}
+                onAnimationEnd={() => {
+                  setFalling((current) => {
+                    if (!current.some((word) => word.id === item.id)) return current;
+                    setLives((life) => Math.max(0, life - 1));
+                    setMessage("WORD LOST!");
+                    return current.filter((word) => word.id !== item.id);
+                  });
+                }}
               >{item.word}</div>
             ))}
             {!active && (
