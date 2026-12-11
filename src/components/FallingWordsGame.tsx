@@ -33,7 +33,8 @@ export function FallingWordsGame({ words, onBack }: { words: string[]; onBack: (
   const [message, setMessage] = useState("READY PLAYER ONE");
   const [soundOn, setSoundOn] = useState(false);
   const nextId = useRef(0);
-  const deckRef = useRef<string[]>([]);\n  const nextWordIndex = useRef(0);
+  const deckRef = useRef<string[]>([]);
+  const nextWordIndex = useRef(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const wordsRef = useRef(words);
   const vocabulary = useMemo(() => {
