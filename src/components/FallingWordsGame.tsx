@@ -5,6 +5,22 @@ type FallingWord = { id: number; word: string; left: number; duration: number; t
 
 const WORD_POINTS = 10;
 
+// Broader everyday vocabulary, so the game isn't dominated by pronouns and tiny grammar words.
+const EXTRA_WORDS = `
+about above accept across act action actually add advice afraid after afternoon again age agree air almost alone along already although always amazing amount ancient anger animal answer anyone anything appear apple area arm arrive art ask attention autumn available avoid awake baby back bad bag balance ball bank beautiful become bed begin believe below best better between big bird birthday black blood blue body book both bottle bottom box boy bread break bring brother build busy business cake call calm camera camp can care careful carry case cat catch cause center certain chair chance change character check child choice choose city class clean clear climb close clothes cloud cold color come comfort common community company compare complete computer concern consider continue control cook cool copy corner cost country couple courage course create cry culture cup curious cut dance danger dark date daughter day dead deal dear decide deep degree depend describe design desire detail develop different difficult dinner direction discover discuss disease doctor dog door down dream dress drink drive drop during each early earth east easy eat education effect effort egg either else empty end energy enjoy enough enter environment equal escape especially evening event ever every everyone everything example excellent exercise exist expect experience explain eye face fact fair fall family famous far fast father fear feel feeling few field fight figure fill film final find fine finish fire first fish five fix floor flower fly focus follow food foot forest forget form free fresh friend friendly front fruit full fun future game garden general gentle get gift girl give glass go goal good government grade grass great green ground group grow guess guide habit half hand happen happy hard hate have head health hear heart help here high history hit hold home hope horse hospital hot hotel hour house how huge human hungry idea identify if important improve include increase indeed individual industry information inside instead interest international interview introduce invent invite island issue item job join joke journey joy judge jump just keep key kid kind king kitchen knee know knowledge land language large last late laugh law lead learn leave left leg lesson let letter level life light like limit line list listen little live local long look lose lot love low luck lunch machine main make manage man many map market matter maybe meal mean measure meat meet member memory mention message middle mind minute miss mistake moment money month moon morning most mother mountain mouth move movie much music must name nature near necessary need never new news next nice night no noise normal north note nothing notice now number object ocean offer office often old once one online only open opinion opportunity orange order ordinary organize other outside over own page pain paint paper parent part particular party pass past path pay peace people perfect person phone photo picture piece place plan plant play please point police popular possible power practice prepare present press pretty price problem process produce product program protect prove provide public pull push put quality question quick quiet quite race rain raise range reach read ready real reason receive record red reduce remember repeat reply report rest result return rich ride right ring rise road rock role room rule run sad safe same save say school science sea season seat second see seem self sell send sense sentence serious serve service set seven several shadow shape share she shine ship shirt shoe shop short should show side sign simple since sing single sister sit situation size skill sky sleep slow small smile snow so soft solution some someone something sometimes song soon sorry sound south space speak special spend sport spring stand start state stay still stop story street strong student study stuff subject succeed success sudden suffer suggest summer sun support sure surprise sweet swim system table take talk tall teach teacher team technology tell ten test than thank that the their them then there these they thing think third this those though thought thousand three through time tired today together tomorrow tonight too top touch town track train travel tree trip trouble true try turn type understand unit until up use useful usually value various visit voice wait wake walk wall want war warm wash watch water way we wear weather week weight well west what when where which while white who whole why wide wife wild win window winter wish with woman wonder word work world worry write wrong year yellow yes yet young`;
+const FUNCTION_WORDS = new Set(`
+a an the and or but if so as at by for from in into of on onto to up upon with without about above after against along among around before behind below beneath beside between beyond down during except inside near off out outside over past through toward under until upon via within across is am are was were be been being do does did have has had can could may might must shall should will would it its this that these those i me my mine we us our ours you your yours he him his she her hers they them their theirs who whom what which where when why how not no nor very more most less least some any each every either neither all both few many much several such same own other another here there then than too also only even just really very";
+`.trim().split(/\\s+/));
+
+const shuffle = (items: string[]) => {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+};
+
 export function FallingWordsGame({ words, onBack }: { words: string[]; onBack: () => void }) {
   const [active, setActive] = useState(false);
   const [input, setInput] = useState("");
@@ -16,10 +32,15 @@ export function FallingWordsGame({ words, onBack }: { words: string[]; onBack: (
   const [message, setMessage] = useState("READY PLAYER ONE");
   const [soundOn, setSoundOn] = useState(false);
   const nextId = useRef(0);
-  const nextWordIndex = useRef(0);
+  const deckRef = useRef<string[]>([]);\n  const nextWordIndex = useRef(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const wordsRef = useRef(words);
-  wordsRef.current = words;
+  const vocabulary = useMemo(() => {
+    const combined = [...EXTRA_WORDS, ...words];
+    return [...new Set(combined.map((word) => word.toLowerCase()))]
+      .filter((word) => /^[a-z]+(?:'[a-z]+)?$/.test(word) && !FUNCTION_WORDS.has(word) && word.length >= 3);
+  }, [words]);
+  wordsRef.current = vocabulary;
 
   const start = useCallback(() => {
     nextId.current = 0;
@@ -92,7 +113,7 @@ export function FallingWordsGame({ words, onBack }: { words: string[]; onBack: (
     setInput("");
   }, [input, falling, level, soundOn]);
 
-  const sortedWords = useMemo(() => words.slice(0, 10), [words]);
+  const sortedWords = useMemo(() => vocabulary.slice(0, 10), [vocabulary]);
 
   return (
     <main className="retro-game min-h-[calc(100vh-65px)] px-4 py-6 sm:px-8 sm:py-10">
@@ -107,7 +128,7 @@ export function FallingWordsGame({ words, onBack }: { words: string[]; onBack: (
             <div className="min-w-0">
               <p className="retro-eyebrow">TYPE AT YOUR OWN PACE.</p>
               <h1 className="retro-title">FALLING WORDS</h1>
-              <p className="retro-subtitle">A vocabulary arcade built from your reading passages.</p>
+              <p className="retro-subtitle">Everyday English vocabulary, mixed with your reading words.</p>
             </div>
             <div className="retro-highscore"><span>HIGH SCORE</span><strong>{score.toString().padStart(5, "0")}</strong></div>
           </div>
@@ -163,7 +184,7 @@ export function FallingWordsGame({ words, onBack }: { words: string[]; onBack: (
             <p className="retro-eyebrow">WORD BANK / TOP 10</p>
             <h2>From your reading</h2>
             <div>{sortedWords.map((word, i) => <span key={word}><b>{String(i + 1).padStart(2, "0")}</b>{word}</span>)}</div>
-            <p className="retro-footnote">Words are ranked by frequency across all typing passages. Common grammar words are included too.</p>
+            <p className="retro-footnote">A wider mix of useful everyday words and vocabulary from your reading. Words are shuffled so the same few words do not keep repeating.</p>
           </section>
         </div>
       </div>
