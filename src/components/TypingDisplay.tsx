@@ -78,7 +78,7 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
         const next = { ...previous };
         if (value === "()") { next[first] = (next[first] || "") + "("; next[last + 1] = ")" + (next[last + 1] || ""); }
         else if (value === "clear") { delete next[first]; delete next[last + 1]; }
-        else next[first] = value + (next[first] || "");
+        else next[first] = (value === "/" ? " / " : value) + (next[first] || "");
         return next;
       });
     }, [selectedIndices]);
