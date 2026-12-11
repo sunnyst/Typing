@@ -94,9 +94,12 @@ export function DictionaryTooltip({ word, x, y, onMouseEnter, onMouseLeave }: Di
 
   if (!word) return null;
 
-  const maxHeight = Math.min(window.innerHeight * 0.6, 384);
-  const left = Math.min(Math.max(8, x + 14), Math.max(8, window.innerWidth - 300));
-  const top = Math.min(y + 18, Math.max(8, window.innerHeight - maxHeight - 8));
+  // Keep the popup below the selected word instead of moving it over the word
+  // when there is limited space at the bottom of the viewport.
+  const top = Math.max(8, y + 8);
+  const availableHeight = window.innerHeight - top - 8;
+  const maxHeight = Math.max(48, Math.min(window.innerHeight * 0.6, 384, availableHeight));
+  const left = Math.min(Math.max(8, x), Math.max(8, window.innerWidth - 296));
 
   const playPronunciation = async () => {
     if (!entry) return;
