@@ -45,9 +45,11 @@ function buildWordSpans(chars: string[], charStates: CharState[], input: string)
 export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>(
   function TypingDisplay({ chars, charStates, input, onChange }, ref) {
     const [marks, setMarks] = useState<Record<number, MarkType>>({});
+    const [markGroups, setMarkGroups] = useState<Record<number, string>>({});
     const [separators, setSeparators] = useState<Record<number, string>>({});
     const [selectedIndices, setSelectedIndices] = useState<number[]>([]);
     const passageKey = "typing-passage-marks:" + chars.join("");
+    const markGroupsKey = "typing-passage-mark-groups:" + chars.join("");
     const [loadedMarkKey, setLoadedMarkKey] = useState("");
     const separatorKey = "typing-manual-separators:" + chars.join("");
     const [pinned, setPinned] = useState<{ word: string; x: number; y: number } | null>(null);
@@ -58,16 +60,19 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
     useEffect(() => {
       try { const saved = localStorage.getItem(passageKey); setMarks(saved ? JSON.parse(saved) as Record<number, MarkType> : {}); }
       catch { setMarks({}); }
+      try { const savedGroups = localStorage.getItem(markGroupsKey); setMarkGroups(savedGroups ? JSON.parse(savedGroups) as Record<number, string> : {}); }
+      catch { setMarkGroups({}); }
       setLoadedMarkKey(passageKey);
       try { const savedSeparators = localStorage.getItem(separatorKey); setSeparators(savedSeparators ? JSON.parse(savedSeparators) as Record<number, string> : {}); }
       catch { setSeparators({}); }
       setSelectedIndices([]);
-    }, [passageKey, separatorKey]);
+    }, [passageKey, separatorKey, markGroupsKey]);
     useEffect(() => {
       if (loadedMarkKey !== passageKey) return;
       try { localStorage.setItem(passageKey, JSON.stringify(marks)); } catch { /* storage unavailable */ }
     }, [marks, passageKey, loadedMarkKey]);
     useEffect(() => { try { localStorage.setItem(separatorKey, JSON.stringify(separators)); } catch { /* storage unavailable */ } }, [separatorKey, separators]);
+    useEffect(() => { try { localStorage.setItem(markGroupsKey, JSON.stringify(markGroups)); } catch { /* storage unavailable */ } }, [markGroupsKey, markGroups]);
     const insertSeparator = useCallback((value: string) => {
       if (!selectedIndices.length) return;
       const first = Math.min(...selectedIndices);
@@ -107,9 +112,15 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
     }, []);
     const applyMark = useCallback((type: MarkType | "clear") => {
       if (!selectedIndices.length) return;
+      const groupId = `${Date.now()}-${selectedIndices[0]}`;
       setMarks((previous) => {
         const next = { ...previous };
         selectedIndices.forEach((index) => { if (type === "clear") delete next[index]; else next[index] = type; });
+        return next;
+      });
+      setMarkGroups((previous) => {
+        const next = { ...previous };
+        selectedIndices.forEach((index) => { if (type === "clear") delete next[index]; else next[index] = groupId; });
         return next;
       });
       setSelectedIndices([]);
@@ -160,7 +171,8 @@ export const TypingDisplay = forwardRef<HTMLTextAreaElement, TypingDisplayProps>
           {spans.map((span, i) => {
             if (!span.word) {
               const isUnderlinedSpace = span.chars.some((c) => c.ch === " ") &&
-                marks[i - 1] === "underline" && marks[i + 1] === "underline";
+                marks[i - 1] === "underline" && marks[i + 1] === "underline" &&
+                markGroups[i - 1] !== undefined && markGroups[i - 1] === markGroups[i + 1];
               return (
                 <span
                   key={i}
