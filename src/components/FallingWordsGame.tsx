@@ -92,6 +92,8 @@ export function FallingWordsGame({ words, onBack }: { words: string[]; onBack: (
     } else {
       setMessage("KEEP TYPING...");
     }
+    // Clear the input after every Enter press so typos never need to be deleted character by character.
+    setInput("");
   }, [input, falling, level, soundOn]);
 
   const sortedWords = useMemo(() => words.slice(0, 10), [words]);
