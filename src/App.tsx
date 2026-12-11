@@ -8,12 +8,23 @@ import { ParagraphPicker } from "@/components/ParagraphPicker";
 import { RecordsPanel } from "@/components/RecordsPanel";
 import { AudioPlayer } from "@/components/AudioPlayer";
 import { NotebookPanel, NotebookPage } from "@/components/NotebookPanel";
+import { FallingWordsGame } from "@/components/FallingWordsGame";
 import { saveRecord } from "@/lib/records";
 
 interface CompletedRecord { wpm: number; accuracy: number; }
 
 export default function App() {
-  const [activePage, setActivePage] = useState<"practice" | "notebook">("practice");
+  const [activePage, setActivePage] = useState<"practice" | "notebook" | "game">("practice");
+  const frequentWords = useMemo(() => {
+    const counts = new Map<string, number>();
+    allParagraphs.forEach((paragraph) => {
+      const tokens = paragraph.text.toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) ?? [];
+      tokens.forEach((word) => counts.set(word, (counts.get(word) ?? 0) + 1));
+    });
+    return [...counts.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([word]) => word);
+  }, []);
   const [paragraphIndex, setParagraphIndex] = useState(0);
   const target = useMemo(() => allParagraphs[paragraphIndex].text, [paragraphIndex]);
   const [completed, setCompleted] = useState<Map<number, CompletedRecord>>(new Map());
@@ -68,16 +79,22 @@ export default function App() {
             <span className="flex h-9 w-9 items-center justify-center border border-[#111]"><Keyboard size={17} strokeWidth={1.7} /></span>
             <span><span className="block text-[11px] font-bold uppercase tracking-[0.2em]">Daily practice</span><span className="mt-0.5 block text-xs text-[#68665f]">Tuesdays with Morrie</span></span>
           </button>
-          <div className="flex items-center gap-3 sm:gap-6">
-            <button onClick={() => setActivePage(activePage === "practice" ? "notebook" : "practice")} className="editorial-nav-link">
-              <BookOpen size={14} /> <span>{activePage === "practice" ? "Vocabulary notebook" : "Typing practice"}</span>
+          <div className="flex flex-wrap items-center justify-end gap-3 sm:gap-6">
+            <button onClick={() => setActivePage("practice")} className="editorial-nav-link">
+              <Keyboard size={14} /> <span>Typing practice</span>
+            </button>
+            <button onClick={() => setActivePage("game")} className="editorial-nav-link">
+              <span aria-hidden>▣</span> <span>Word arcade</span>
+            </button>
+            <button onClick={() => setActivePage("notebook")} className="editorial-nav-link">
+              <BookOpen size={14} /> <span>Vocabulary notebook</span>
             </button>
             {activePage === "practice" && <div className="hidden items-center gap-2 border-l border-[#d1cec6] pl-4 text-xs tabular-nums text-[#68665f] sm:flex"><Timer size={14} />{minutes}:{seconds.toString().padStart(2, "0")}</div>}
           </div>
         </div>
       </header>
 
-      {activePage === "notebook" ? <NotebookPage onBack={() => setActivePage("practice")} /> : (
+      {activePage === "notebook" ? <NotebookPage onBack={() => setActivePage("practice")} /> : activePage === "game" ? <FallingWordsGame words={frequentWords} onBack={() => setActivePage("practice")} /> : (
         <main className="mx-auto max-w-[1440px] px-4 pb-10 pt-5 sm:px-8 sm:pt-8">
           <div className="editorial-frame">
             <div className="editorial-card">
