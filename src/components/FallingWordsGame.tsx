@@ -10,7 +10,7 @@ export function FallingWordsGame({ words, onBack }: { words: string[]; onBack: (
   const [input, setInput] = useState("");
   const [falling, setFalling] = useState<FallingWord[]>([]);
   const [score, setScore] = useState(0);
-  const [lives, setLives] = useState(3);
+  const [lives, setLives] = useState(10);
   const [level, setLevel] = useState(1);
   const [typedCount, setTypedCount] = useState(0);
   const [message, setMessage] = useState("READY PLAYER ONE");
@@ -27,7 +27,7 @@ export function FallingWordsGame({ words, onBack }: { words: string[]; onBack: (
     setFalling([]);
     setInput("");
     setScore(0);
-    setLives(3);
+    setLives(10);
     setLevel(1);
     setTypedCount(0);
     setMessage("GAME START!");
@@ -46,14 +46,14 @@ export function FallingWordsGame({ words, onBack }: { words: string[]; onBack: (
         id: nextId.current++,
         word,
         left: 3 + Math.random() * 78,
-        duration: Math.max(5.2, 10.5 - level * 0.45 + Math.random() * 2.4),
+        duration: 14,
         top: 0
       }]);
     };
     spawn();
-    const spawnTimer = window.setInterval(spawn, Math.max(850, 2100 - level * 100));
+    const spawnTimer = window.setInterval(spawn, 1800);
     return () => { window.clearInterval(spawnTimer); };
-  }, [active, level]);
+  }, [active]);
 
   useEffect(() => {
     if (lives <= 0 && active) {
@@ -70,11 +70,7 @@ export function FallingWordsGame({ words, onBack }: { words: string[]; onBack: (
     if (target) {
       setFalling((current) => current.filter((item) => item.id !== target.id));
       setScore((value) => value + WORD_POINTS + (level - 1) * 2);
-      setTypedCount((value) => {
-        const next = value + 1;
-        if (next % 8 === 0) setLevel((current) => current + 1);
-        return next;
-      });
+      setTypedCount((value) => value + 1);
       setMessage("NICE SHOT!");
       if (soundOn) {
         try {
@@ -109,7 +105,7 @@ export function FallingWordsGame({ words, onBack }: { words: string[]; onBack: (
           <div className="retro-header">
             <div className="retro-pixel">WORD<br/>FALL</div>
             <div className="min-w-0">
-              <p className="retro-eyebrow">TYPE FAST. THINK FASTER.</p>
+              <p className="retro-eyebrow">TYPE AT YOUR OWN PACE.</p>
               <h1 className="retro-title">FALLING WORDS</h1>
               <p className="retro-subtitle">A vocabulary arcade built from your reading passages.</p>
             </div>
@@ -117,8 +113,8 @@ export function FallingWordsGame({ words, onBack }: { words: string[]; onBack: (
           </div>
           <div className="retro-stats">
             <div><span>SCORE</span><strong>{String(score).padStart(5, "0")}</strong></div>
-            <div><span>LEVEL</span><strong>{String(level).padStart(2, "0")}</strong></div>
-            <div><span>LIVES</span><strong className="retro-lives">{"♥".repeat(lives)}{"♡".repeat(3 - lives)}</strong></div>
+            <div><span>WORDS TYPED</span><strong>{String(typedCount).padStart(3, "0")}</strong></div>
+            <div><span>LIVES</span><strong className="retro-lives">{"♥".repeat(lives)}{"♡".repeat(10 - lives)}</strong></div>
             <button type="button" className="retro-sound" onClick={() => setSoundOn((value) => !value)}><Volume2 size={14} /> SOUND {soundOn ? "ON" : "OFF"}</button>
           </div>
           <div className="retro-arena" onClick={() => inputRef.current?.focus()}>
@@ -161,7 +157,7 @@ export function FallingWordsGame({ words, onBack }: { words: string[]; onBack: (
           <section className="retro-info">
             <p className="retro-eyebrow">HOW TO PLAY</p>
             <h2>Catch the word. Keep your lives.</h2>
-            <p>Type a word exactly as it falls, then press Enter. Each correct word earns points. Every eight words, the game speeds up. Let three words slip away and the game ends.</p>
+            <p>Type a word exactly as it falls, then press Enter. Each correct word earns points. The speed stays constant so you can focus on typing as many words as possible. You have ten lives.</p>
           </section>
           <section className="retro-info retro-word-bank">
             <p className="retro-eyebrow">WORD BANK / TOP 10</p>
